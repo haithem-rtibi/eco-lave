@@ -76,13 +76,15 @@
                             <span class="font-bold text-gray-800 block text-[10px] sm:text-xs leading-tight">{{ __('order_received') }}</span>
                         </div>
 
-                        <!-- Step 2: Paiement -->
+                        <!-- Step 2: Paiement / Confirmation -->
                         <div class="space-y-1">
                             <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full mx-auto flex items-center justify-center font-bold text-xs
-                                {{ in_array($order->status, ['processing', 'delivered']) || $order->payment_receipt_path ? 'bg-brand text-white shadow-xs' : 'bg-amber-500 text-white animate-pulse' }}">
-                                {{ in_array($order->status, ['processing', 'delivered']) || $order->payment_receipt_path ? '✓' : '2' }}
+                                {{ $order->isPhysical() || in_array($order->status, ['processing', 'delivered']) || $order->payment_receipt_path ? 'bg-brand text-white shadow-xs' : 'bg-amber-500 text-white animate-pulse' }}">
+                                {{ $order->isPhysical() || in_array($order->status, ['processing', 'delivered']) || $order->payment_receipt_path ? '✓' : '2' }}
                             </div>
-                            <span class="font-bold text-gray-800 block text-[10px] sm:text-xs leading-tight">{{ __('d17_verification') }}</span>
+                            <span class="font-bold text-gray-800 block text-[10px] sm:text-xs leading-tight">
+                                {{ $order->isPhysical() ? __('order_confirmed') : __('d17_verification') }}
+                            </span>
                         </div>
 
                         <!-- Step 3: Traitement / Achat -->
@@ -125,57 +127,78 @@
                     </div>
                 @endif
 
-                <!-- Payment Status & Screenshot Upload Section -->
-                <div class="bg-gray-50 rounded-2xl p-4 sm:p-5 border border-gray-200 space-y-3 sm:space-y-4">
-                    <h3 class="text-xs sm:text-sm font-bold text-gray-900 flex items-center gap-2">
-                        <span>💳</span>
-                        <span>{{ __('payment_proof') }}</span>
-                    </h3>
-
-                    @if($order->payment_receipt_path)
-                        <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 bg-white p-3 sm:p-4 rounded-xl border border-brand/30">
-                            <img src="{{ $order->payment_receipt_url }}" alt="Reçu de paiement"
-                                 class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg border border-gray-200 shadow-xs cursor-pointer hover:scale-105 transition"
-                                 onclick="window.open(this.src, '_blank')">
-                            <div class="text-xs space-y-1 text-center sm:text-left">
-                                <span class="font-bold text-brand block">{{ __('receipt_received') }}</span>
-                                <p class="text-gray-500 text-[11px] sm:text-xs">{{ __('receipt_under_review') }}</p>
-                                <span class="text-[10px] text-gray-400 block">{{ __('click_image_zoom') }}</span>
+                <!-- Payment Status Section -->
+                @if($order->isPhysical() || $order->payment_method === 'cod')
+                    <!-- Physical COD Info Box (No screenshot needed) -->
+                    <div class="bg-emerald-50/80 rounded-2xl p-4 sm:p-5 border border-emerald-200 space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-2xl">🚚</span>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-emerald-950">{{ __('cod_title') }}</h3>
+                                <span class="text-[11px] sm:text-xs text-emerald-800 font-semibold">{{ __('order_confirmed') }} ✅</span>
                             </div>
                         </div>
-                    @else
-                        <div class="p-3 sm:p-4 bg-amber-50 rounded-xl border border-amber-200 space-y-2.5 sm:space-y-3">
-                            <div class="flex items-start gap-2 text-xs text-amber-900">
-                                <span class="text-sm sm:text-base shrink-0">⚠️</span>
-                                <div>
-                                    <span class="font-bold block">{{ __('no_receipt_yet') }}</span>
-                                    <span class="text-[11px] sm:text-xs">{{ __('upload_receipt_instruction') }}</span>
+                        <p class="text-xs text-emerald-900 leading-relaxed">
+                            {{ __('cod_instruction') }}
+                        </p>
+                        <div class="bg-white p-3 sm:p-4 rounded-xl border border-emerald-200 flex items-center justify-between">
+                            <span class="text-xs text-gray-600 font-medium">{{ __('cod_amount_to_prepare') }}</span>
+                            <span class="text-base sm:text-lg font-black text-brand">{{ number_format($order->total_amount, 2) }} DT</span>
+                        </div>
+                    </div>
+                @else
+                    <!-- Digital / D17 Screenshot Upload Section -->
+                    <div class="bg-gray-50 rounded-2xl p-4 sm:p-5 border border-gray-200 space-y-3 sm:space-y-4">
+                        <h3 class="text-xs sm:text-sm font-bold text-gray-900 flex items-center gap-2">
+                            <span>💳</span>
+                            <span>{{ __('payment_proof') }}</span>
+                        </h3>
+
+                        @if($order->payment_receipt_path)
+                            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 bg-white p-3 sm:p-4 rounded-xl border border-brand/30">
+                                <img src="{{ $order->payment_receipt_url }}" alt="Reçu de paiement"
+                                     class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg border border-gray-200 shadow-xs cursor-pointer hover:scale-105 transition"
+                                     onclick="window.open(this.src, '_blank')">
+                                <div class="text-xs space-y-1 text-center sm:text-left">
+                                    <span class="font-bold text-brand block">{{ __('receipt_received') }}</span>
+                                    <p class="text-gray-500 text-[11px] sm:text-xs">{{ __('receipt_under_review') }}</p>
+                                    <span class="text-[10px] text-gray-400 block">{{ __('click_image_zoom') }}</span>
                                 </div>
                             </div>
-
-                            @if($paymentMethod && !empty($paymentMethod->account_number))
-                                <div class="bg-white p-3 rounded-lg border border-amber-200 text-xs text-gray-700">
-                                    <span class="font-semibold block text-gray-500 text-[10px] sm:text-[11px]">{{ __('account_number_label') }}</span>
-                                    <strong class="text-xs sm:text-sm text-gray-900 tracking-wider font-mono break-all">{{ $paymentMethod->account_number }}</strong>
-                                    @if($paymentMethod->account_name)
-                                        <span class="text-gray-500 text-[11px]">({{ $paymentMethod->account_name }})</span>
-                                    @endif
+                        @else
+                            <div class="p-3 sm:p-4 bg-amber-50 rounded-xl border border-amber-200 space-y-2.5 sm:space-y-3">
+                                <div class="flex items-start gap-2 text-xs text-amber-900">
+                                    <span class="text-sm sm:text-base shrink-0">⚠️</span>
+                                    <div>
+                                        <span class="font-bold block">{{ __('no_receipt_yet') }}</span>
+                                        <span class="text-[11px] sm:text-xs">{{ __('upload_receipt_instruction') }}</span>
+                                    </div>
                                 </div>
-                            @endif
 
-                            <form action="{{ route('order.receipt.upload', $order->tracking_code) }}" method="POST" enctype="multipart/form-data" class="space-y-2.5 pt-1">
-                                @csrf
-                                <input type="file" name="payment_receipt" required accept="image/*"
-                                       class="w-full text-xs text-gray-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand file:text-white hover:file:bg-brand-dark cursor-pointer bg-white p-2 rounded-lg border border-gray-300 box-border">
-                                <x-turnstile action="receipt-upload" />
-                                <button type="submit"
-                                        class="w-full sm:w-auto px-4 py-2 bg-brand hover:bg-brand-dark text-white font-bold text-xs rounded-xl shadow-xs transition">
-                                    {{ __('upload_receipt_btn') }}
-                                </button>
-                            </form>
-                        </div>
-                    @endif
-                </div>
+                                @if($paymentMethod && !empty($paymentMethod->account_number))
+                                    <div class="bg-white p-3 rounded-lg border border-amber-200 text-xs text-gray-700">
+                                        <span class="font-semibold block text-gray-500 text-[10px] sm:text-[11px]">{{ __('account_number_label') }}</span>
+                                        <strong class="text-xs sm:text-sm text-gray-900 tracking-wider font-mono break-all">{{ $paymentMethod->account_number }}</strong>
+                                        @if($paymentMethod->account_name)
+                                            <span class="text-gray-500 text-[11px]">({{ $paymentMethod->account_name }})</span>
+                                        @endif
+                                    </div>
+                                @endif
+
+                                <form action="{{ route('order.receipt.upload', $order->tracking_code) }}" method="POST" enctype="multipart/form-data" class="space-y-2.5 pt-1">
+                                    @csrf
+                                    <input type="file" name="payment_receipt" required accept="image/*"
+                                           class="w-full text-xs text-gray-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand file:text-white hover:file:bg-brand-dark cursor-pointer bg-white p-2 rounded-lg border border-gray-300 box-border">
+                                    <x-turnstile action="receipt-upload" />
+                                    <button type="submit"
+                                            class="w-full sm:w-auto px-4 py-2 bg-brand hover:bg-brand-dark text-white font-bold text-xs rounded-xl shadow-xs transition">
+                                        {{ __('upload_receipt_btn') }}
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                @endif
 
                 <!-- Order Details Summary -->
                 <div class="border-t border-gray-200 pt-4 sm:pt-6 space-y-3 sm:space-y-4">

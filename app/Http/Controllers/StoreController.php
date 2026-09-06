@@ -62,7 +62,16 @@ class StoreController extends Controller
     public function product(string $slug)
     {
         $product = Product::where('slug', $slug)->where('is_active', true)->firstOrFail();
-        $paymentMethods = PaymentMethod::where('is_active', true)->orderBy('sort_order')->get();
+        
+        $targetType = $product->isDigital() ? 'digital' : 'physical';
+        $paymentMethods = PaymentMethod::where('is_active', true)
+            ->where(function ($q) use ($targetType) {
+                $q->where('applicable_type', 'all')
+                  ->orWhere('applicable_type', $targetType);
+            })
+            ->orderBy('sort_order')
+            ->get();
+
         $wilayas = TunisiaGeography::getWilayasWithDelegations();
         $faqs = Faq::where(function ($q) use ($product) {
             $q->where('product_id', $product->id)->orWhereNull('product_id');
@@ -119,6 +128,19 @@ class StoreController extends Controller
         }
 
         $validated = $request->validate($rules);
+
+        $targetType = $product->isDigital() ? 'digital' : 'physical';
+        $validPaymentMethod = PaymentMethod::where('code', $validated['payment_method'])
+            ->where('is_active', true)
+            ->where(function ($q) use ($targetType) {
+                $q->where('applicable_type', 'all')
+                  ->orWhere('applicable_type', $targetType);
+            })
+            ->exists();
+
+        if (! $validPaymentMethod) {
+            return back()->withErrors(['payment_method' => __('Ce moyen de paiement n\'est pas disponible pour ce type de produit.')])->withInput();
+        }
 
         $receiptPath = null;
         $shippingCost = $product->isPhysical() ? (float) StoreSetting::get('shipping_fee', '7.00') : 0.00;

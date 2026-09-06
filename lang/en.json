@@ -82,5 +82,9 @@
   "quantity": "Quantity:",
   "help_question": "Have a question or need assistance with your order?",
   "wa_support_desc": "Our team is available on WhatsApp to confirm your D17 transfer or assist you right away.",
-  "contact_support_wa": "Contact Support on WhatsApp"
+  "contact_support_wa": "Contact Support on WhatsApp",
+  "cod_title": "Cash on Delivery",
+  "cod_instruction": "Your order is confirmed! The courier will call you before delivery. Please prepare the exact cash amount.",
+  "cod_amount_to_prepare": "Amount to prepare for the courier:",
+  "order_confirmed": "Order Confirmed"
 }

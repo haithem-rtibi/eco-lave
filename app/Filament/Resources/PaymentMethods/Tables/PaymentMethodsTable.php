@@ -32,6 +32,20 @@ class PaymentMethodsTable
                     ->color('warning')
                     ->placeholder('-'),
 
+                TextColumn::make('applicable_type')
+                    ->label('Produits Cibles')
+                    ->badge()
+                    ->formatStateUsing(fn ($state) => match($state) {
+                        'digital' => '⚡ Digitaux',
+                        'physical' => '🚚 Physiques (COD)',
+                        default => '🌐 Tous',
+                    })
+                    ->color(fn ($state) => match($state) {
+                        'digital' => 'info',
+                        'physical' => 'warning',
+                        default => 'success',
+                    }),
+
                 IconColumn::make('requires_screenshot')
                     ->label('Capture Reçu')
                     ->boolean(),

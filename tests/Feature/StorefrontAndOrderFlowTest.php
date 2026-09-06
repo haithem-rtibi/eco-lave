@@ -212,6 +212,31 @@ class StorefrontAndOrderFlowTest extends TestCase
         $response = $this->actingAs($user)->get('/admin/system-updates');
         $response->assertStatus(200);
         $response->assertSee('Mises à jour');
+        $response->assertSee('v1.2.0');
+    }
+
+    public function test_footer_displays_application_version(): void
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $response->assertSee('v' . config('app.version', '1.2.0'));
+    }
+
+    public function test_payment_methods_filtered_by_product_type(): void
+    {
+        $digitalProduct = Product::where('type', 'digital_subscription')->first();
+        $physicalProduct = Product::where('type', 'physical')->first();
+
+        // Digital product page should show D17 and hide COD
+        $digitalResponse = $this->get('/p/' . $digitalProduct->slug);
+        $digitalResponse->assertStatus(200);
+        $digitalResponse->assertSee('D17');
+        $digitalResponse->assertDontSee('Paiement à la livraison (Espèces)');
+
+        // Physical product page should show COD
+        $physicalResponse = $this->get('/p/' . $physicalProduct->slug);
+        $physicalResponse->assertStatus(200);
+        $physicalResponse->assertSee('Paiement à la livraison (Espèces)');
     }
 }
 

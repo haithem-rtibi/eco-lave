@@ -311,9 +311,6 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                             @foreach($paymentMethods as $method)
-                                @if($product->isDigital() && $method->code === 'cod')
-                                    @continue
-                                @endif
 
                                 <label class="relative flex items-start p-3 rounded-xl border-2 cursor-pointer transition box-border"
                                        :class="selectedPayment === '{{ $method->code }}' ? 'border-brand bg-emerald-50/50 shadow-xs' : 'border-gray-200 hover:border-gray-300 bg-white'">

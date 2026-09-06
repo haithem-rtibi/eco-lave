@@ -21,6 +21,13 @@ class SystemUpdates extends Page
     public function getHeaderActions(): array
     {
         return [
+            Action::make('github')
+                ->label('Voir sur GitHub')
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->color('gray')
+                ->url('https://github.com/haithem-rtibi/eco-lave')
+                ->openUrlInNewTab(),
+
             Action::make('refresh')
                 ->label('Actualiser')
                 ->icon('heroicon-o-arrow-path')
@@ -28,7 +35,7 @@ class SystemUpdates extends Page
                 ->action(function () {
                     Cache::forget('system_git_updates');
                     Notification::make()
-                        ->title('Historique actualisé avec succès')
+                        ->title('Historique et métriques actualisés avec succès')
                         ->success()
                         ->send();
                 }),
@@ -40,7 +47,7 @@ class SystemUpdates extends Page
         return Cache::remember('system_git_updates', 1800, function () {
             $commits = [];
             try {
-                $output = shell_exec('git log -n 25 --pretty=format:"%h###%an###%ad###%s" --date=iso 2>&1');
+                $output = shell_exec('git log -n 30 --pretty=format:"%h###%an###%ad###%s" --date=iso 2>&1');
                 if ($output) {
                     $lines = explode("\n", trim($output));
                     foreach ($lines as $line) {
@@ -51,6 +58,7 @@ class SystemUpdates extends Page
                             if (str_starts_with($subject, 'feat')) $type = 'feat';
                             elseif (str_starts_with($subject, 'fix')) $type = 'fix';
                             elseif (str_starts_with($subject, 'chore') || str_starts_with($subject, 'docs')) $type = 'chore';
+                            elseif (str_contains(strtolower($subject), 'security') || str_contains(strtolower($subject), 'turnstile')) $type = 'security';
 
                             $commits[] = [
                                 'hash' => trim($parts[0]),
@@ -63,16 +71,19 @@ class SystemUpdates extends Page
                     }
                 }
             } catch (\Throwable $e) {
-                // Fallback
+                // Graceful fallback
             }
 
             return [
+                'version' => 'v' . config('app.version', '1.2.0'),
                 'current_commit' => $commits[0]['hash'] ?? 'master',
                 'total_commits' => count($commits),
                 'branch' => 'master',
-                'auto_deploy' => 'CI/CD Webhook Actif',
+                'auto_deploy' => 'CI/CD Webhook Actif (~0.8s)',
                 'commits' => $commits,
                 'last_checked' => now()->format('d/m/Y H:i:s'),
+                'php_version' => PHP_VERSION,
+                'laravel_version' => app()->version(),
             ];
         });
     }

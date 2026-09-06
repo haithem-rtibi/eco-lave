@@ -17,6 +17,7 @@ class PaymentMethod extends Model
         'account_name',
         'instructions',
         'badge',
+        'applicable_type',
         'requires_screenshot',
         'is_active',
         'sort_order',

@@ -228,9 +228,10 @@
                 <span>⚡ {{ __('express_activation') }}</span>
                 <span>•</span>
                 <span>🚚 {{ __('delivery_24h') }}</span>
+            <div class="flex items-center justify-center gap-2 text-[11px] sm:text-xs flex-wrap">
+                <p>© {{ date('Y') }} {{ $storeName ?? 'TN Store' }} - {{ __('guaranteed_100') }}</p>
+                <span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 font-mono text-[10px] font-bold border border-gray-200">v{{ config('app.version', '1.2.0') }}</span>
             </div>
-            <p>© {{ date('Y') }} {{ $storeName ?? 'TN Store' }} - {{ __('guaranteed_100') }}</p>
-        </div>
     </footer>
 
 </body>

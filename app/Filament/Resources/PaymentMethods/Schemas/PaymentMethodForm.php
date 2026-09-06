@@ -57,8 +57,19 @@ class PaymentMethodForm
                             ->rows(3),
                     ]),
 
-                Section::make('Options')
+                Section::make('Disponibilité & Options')
                     ->schema([
+                        \Filament\Forms\Components\Select::make('applicable_type')
+                            ->label('Afficher ce moyen de paiement pour :')
+                            ->options([
+                                'all' => '🌐 Tous les produits (Physiques & Digitaux)',
+                                'digital' => '⚡ Uniquement Produits Digitaux / Abonnements (D17, Sobflous...)',
+                                'physical' => '🚚 Uniquement Produits Physiques (Paiement à la livraison - COD)',
+                            ])
+                            ->default('all')
+                            ->required()
+                            ->helperText('Détermine si ce moyen de paiement apparaîtra sur les abonnements digitaux ou les colis physiques.'),
+
                         Grid::make(3)->schema([
                             Toggle::make('requires_screenshot')
                                 ->label('Exiger une capture d\'écran du reçu')
