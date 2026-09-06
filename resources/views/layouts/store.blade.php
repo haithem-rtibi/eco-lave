@@ -228,8 +228,6 @@
                 <span>⚡ {{ __('express_activation') }}</span>
                 <span>•</span>
                 <span>🚚 {{ __('delivery_24h') }}</span>
-                <span>•</span>
-                <span>🚀 CI/CD Auto-Deploy</span>
             </div>
             <p>© {{ date('Y') }} {{ $storeName ?? 'TN Store' }} - {{ __('guaranteed_100') }}</p>
         </div>
