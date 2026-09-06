@@ -9,6 +9,7 @@ use App\Models\OrderItem;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\StoreSetting;
+use App\Rules\TurnstileRule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -102,7 +103,10 @@ class StoreController extends Controller
             'customer_email' => 'nullable|email|max:150',
             'payment_method' => 'required|string|exists:payment_methods,code',
             'order_notes' => 'nullable|string|max:500',
-            'payment_receipt' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120', // 5MB max
+            'cf-turnstile-response' => [
+                ! app()->runningUnitTests() && config('services.cloudflare.turnstile_enabled', true) ? 'required' : 'nullable',
+                new TurnstileRule(),
+            ],
         ];
 
         // If product is physical, require Wilaya and Address
@@ -116,14 +120,7 @@ class StoreController extends Controller
 
         $validated = $request->validate($rules);
 
-        // Handle Payment Receipt Screenshot upload
         $receiptPath = null;
-        if ($request->hasFile('payment_receipt')) {
-            $file = $request->file('payment_receipt');
-            $filename = 'receipt_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $receiptPath = $file->storeAs('receipts', $filename, 'public');
-        }
-
         $shippingCost = $product->isPhysical() ? (float) StoreSetting::get('shipping_fee', '7.00') : 0.00;
         $totalAmount = (float) $product->price + $shippingCost;
 
@@ -198,6 +195,10 @@ class StoreController extends Controller
 
         $request->validate([
             'payment_receipt' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'cf-turnstile-response' => [
+                ! app()->runningUnitTests() && config('services.cloudflare.turnstile_enabled', true) ? 'required' : 'nullable',
+                new TurnstileRule(),
+            ],
         ]);
 
         if ($request->hasFile('payment_receipt')) {

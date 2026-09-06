@@ -167,6 +167,7 @@
                                 @csrf
                                 <input type="file" name="payment_receipt" required accept="image/*"
                                        class="w-full text-xs text-gray-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand file:text-white hover:file:bg-brand-dark cursor-pointer bg-white p-2 rounded-lg border border-gray-300 box-border">
+                                <x-turnstile action="receipt-upload" />
                                 <button type="submit"
                                         class="w-full sm:w-auto px-4 py-2 bg-brand hover:bg-brand-dark text-white font-bold text-xs rounded-xl shadow-xs transition">
                                     {{ __('upload_receipt_btn') }}

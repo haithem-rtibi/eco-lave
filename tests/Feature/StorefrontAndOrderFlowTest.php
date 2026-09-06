@@ -67,7 +67,7 @@ class StorefrontAndOrderFlowTest extends TestCase
         $this->assertEquals('Foulen Ben Foulen', $order->customer_name);
         $this->assertEquals('22111333', $order->customer_phone);
         $this->assertEquals('d17', $order->payment_method);
-        $this->assertNotNull($order->payment_receipt_path);
+        $this->assertNull($order->payment_receipt_path); // Receipts are now cleanly attached on the tracking page
 
         $response->assertRedirect('/track/' . $order->tracking_code);
     }
@@ -203,6 +203,15 @@ class StorefrontAndOrderFlowTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Questions Fréquentes');
         $response->assertSee('FAQPage');
+    }
+
+    public function test_admin_system_updates_page_accessible_for_authenticated_admin(): void
+    {
+        $user = \App\Models\User::first() ?? \App\Models\User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/admin/system-updates');
+        $response->assertStatus(200);
+        $response->assertSee('Mises à jour');
     }
 }
 

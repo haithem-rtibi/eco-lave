@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'cloudflare' => [
+        'turnstile_key' => env('CLOUDFLARE_TURNSTILE_KEY', '1x00000000000000000000AA'),
+        'turnstile_secret' => env('CLOUDFLARE_TURNSTILE_SECRET', '1x0000000000000000000000000000000AA'),
+        'turnstile_enabled' => env('CLOUDFLARE_TURNSTILE_ENABLED', true),
+    ],
+
 ];

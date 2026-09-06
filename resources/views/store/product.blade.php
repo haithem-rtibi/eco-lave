@@ -62,18 +62,11 @@
          selectedWilaya: '',
          delegationsMap: {{ json_encode($wilayas) }},
          selectedPayment: '{{ $paymentMethods->first()->code ?? 'd17' }}',
-         receiptPreview: null,
          copied: false,
          copyToClipboard(text) {
              navigator.clipboard.writeText(text);
              this.copied = true;
              setTimeout(() => this.copied = false, 2000);
-         },
-         handleReceiptUpload(e) {
-             const file = e.target.files[0];
-             if (file) {
-                 this.receiptPreview = URL.createObjectURL(file);
-             }
          },
          get currentDelegations() {
              return this.selectedWilaya && this.delegationsMap[this.selectedWilaya] ? this.delegationsMap[this.selectedWilaya] : [];
@@ -374,19 +367,11 @@
                                 @endif
 
                                 @if($method->requires_screenshot)
-                                    <div class="pt-2 border-t border-gray-200">
-                                        <label class="block text-xs font-bold text-gray-800 mb-1.5">
-                                            📸 {{ __('attach_receipt') }}
-                                        </label>
-                                        <input type="file" name="payment_receipt" accept="image/*" @change="handleReceiptUpload"
-                                               class="w-full text-xs text-gray-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand file:text-white hover:file:bg-brand-dark cursor-pointer bg-white p-2 rounded-lg border border-gray-200 box-border">
-
-                                        <template x-if="receiptPreview">
-                                            <div class="mt-2 flex items-center gap-2">
-                                                <img :src="receiptPreview" class="w-14 h-14 sm:w-16 sm:h-16 object-cover rounded-lg border border-brand shadow-xs">
-                                                <span class="text-xs font-bold text-brand">Reçu joint avec succès !</span>
-                                            </div>
-                                        </template>
+                                    <div class="pt-2 border-t border-brand/20 flex items-start gap-2 text-xs text-emerald-800 bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-200">
+                                        <span class="text-sm shrink-0">💡</span>
+                                        <p class="leading-relaxed text-[11px] sm:text-xs">
+                                            {{ in_array(app()->getLocale(), ['ar']) ? 'بعد الضغط على "تأكيد الطلب"، سيظهر لك رقم الطلب لتتمكن من إرفاق وصل الدفع بسهولة أو إرساله عبر واتساب.' : 'Après avoir validé la commande, vous obtiendrez votre référence pour joindre facilement votre reçu de paiement ou l\'envoyer par WhatsApp.' }}
+                                        </p>
                                     </div>
                                 @endif
                             </div>
@@ -401,6 +386,9 @@
                                 {{ number_format($product->price + ($product->isPhysical() ? $shippingFee : 0), 2) }} DT
                             </span>
                         </div>
+
+                        <!-- Cloudflare Turnstile Captcha -->
+                        <x-turnstile action="checkout" />
 
                         <button type="submit"
                                 class="w-full py-3.5 sm:py-4 px-4 sm:px-6 bg-brand hover:bg-brand-dark text-white font-extrabold text-sm sm:text-lg rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-[0.99] flex items-center justify-center gap-2">
