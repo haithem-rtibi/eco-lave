@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\StoreSetting;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Enums\Alignment;
+
+class ManageSettings extends Page
+{
+    protected static ?string $navigationLabel = 'Paramètres Boutique';
+    protected static ?string $title = 'Personnalisation & Paramètres';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-paint-brush';
+    protected static ?int $navigationSort = 10;
+
+    /**
+     * @var array<string, mixed> | null
+     */
+    public ?array $data = [];
+
+    public function mount(): void
+    {
+        $this->form->fill([
+            'store_name' => StoreSetting::get('store_name', 'TN Store'),
+            'store_tagline' => StoreSetting::get('store_tagline', 'Le N°1 des abonnements et produits high-tech en Tunisie'),
+            'primary_color' => StoreSetting::get('primary_color', '#059669'),
+            'whatsapp_number' => StoreSetting::get('whatsapp_number', '21629888999'),
+            'announcement_bar' => StoreSetting::get('announcement_bar', '🔥 Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !'),
+            'shipping_fee' => StoreSetting::get('shipping_fee', '7.00'),
+            'seo_meta_title' => StoreSetting::get('seo_meta_title', 'TN Store - Boutique Abonnements & High-Tech en Tunisie'),
+            'seo_meta_description' => StoreSetting::get('seo_meta_description', 'Achetez vos comptes Netflix 4K, abonnements Spotify et produits high-tech par D17 ou à la livraison partout en Tunisie.'),
+            'seo_keywords' => StoreSetting::get('seo_keywords', 'netflix tunisie, spotify premium d17, abonnement iptv tunisie, g2g tunisie, d17 tunisie'),
+            'facebook_pixel_id' => StoreSetting::get('facebook_pixel_id', ''),
+        ]);
+    }
+
+    public function defaultForm(Schema $schema): Schema
+    {
+        return $schema
+            ->statePath('data');
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('Couleur & Identité Visuelle (Thème)')
+                    ->description('Personnalisez les couleurs d\'accentuation des boutons, bannières et éléments interactifs de la boutique.')
+                    ->icon('heroicon-o-swatch')
+                    ->schema([
+                        Grid::make(2)->schema([
+                            ColorPicker::make('primary_color')
+                                ->label('Couleur Principale du Thème')
+                                ->helperText('Exemples populaires : #059669 (Émeraude), #2563eb (Bleu Royal), #7c3aed (Violet), #dc2626 (Rouge), #d97706 (Orange).')
+                                ->required(),
+                        ]),
+                    ]),
+
+                Section::make('Informations Générales de la Boutique')
+                    ->description('Coordonnées, nom commercial et paramètres de livraison.')
+                    ->icon('heroicon-o-building-storefront')
+                    ->schema([
+                        Grid::make(2)->schema([
+                            TextInput::make('store_name')
+                                ->label('Nom de la Boutique')
+                                ->placeholder('Ex: TN Store')
+                                ->required(),
+
+                            TextInput::make('whatsapp_number')
+                                ->label('Numéro WhatsApp Officiel (International)')
+                                ->tel()
+                                ->placeholder('Ex: 21629888999')
+                                ->helperText('Format sans espaces ni symboles. Utilisé pour le bouton de contact 1-clic.')
+                                ->required(),
+                        ]),
+
+                        TextInput::make('store_tagline')
+                            ->label('Slogan ou Description Courte')
+                            ->placeholder('Ex: Le N°1 des abonnements et produits high-tech en Tunisie'),
+
+                        Grid::make(3)->schema([
+                            TextInput::make('announcement_bar')
+                                ->label('Bandeau d\'Annonce Supérieur (Promotion)')
+                                ->placeholder('Ex: 🔥 Livraison Express 24h & Activation immédiate par WhatsApp !')
+                                ->columnSpan(2),
+
+                            TextInput::make('shipping_fee')
+                                ->label('Frais de Livraison Physiques (DT)')
+                                ->numeric()
+                                ->suffix('DT')
+                                ->required(),
+                        ]),
+                    ]),
+
+                Section::make('Référencement Google (SEO) & Tracking Facebook Ads')
+                    ->description('Optimisez votre visibilité sur les moteurs de recherche et configurez vos balises publicitaires.')
+                    ->icon('heroicon-o-chart-bar')
+                    ->schema([
+                        Grid::make(2)->schema([
+                            TextInput::make('seo_meta_title')
+                                ->label('Titre SEO Principal (Balise Title)')
+                                ->placeholder('Ex: TN Store - Abonnements Netflix, Spotify & High-Tech en Tunisie')
+                                ->helperText('Titre qui apparaîtra dans les résultats de recherche Google.')
+                                ->required(),
+
+                            TextInput::make('facebook_pixel_id')
+                                ->label('Identifiant Meta Pixel Facebook')
+                                ->placeholder('Ex: 123456789012345')
+                                ->helperText('Si renseigné, le script de suivi Pixel officiel est injecté automatiquement.'),
+                        ]),
+
+                        Textarea::make('seo_meta_description')
+                            ->label('Description SEO (Méta Description pour Google)')
+                            ->rows(3)
+                            ->placeholder('Description claire pour inciter au clic dans les résultats Google...')
+                            ->helperText('Texte affiché sous le titre dans les résultats Google.'),
+
+                        TextInput::make('seo_keywords')
+                            ->label('Mots-clés SEO (Keywords)')
+                            ->placeholder('netflix tunisie, spotify premium, d17 tunisie, abonnements digitaux'),
+                    ]),
+            ]);
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                $this->getFormContentComponent(),
+            ]);
+    }
+
+    public function getFormContentComponent(): Component
+    {
+        return Form::make([EmbeddedSchema::make('form')])
+            ->id('form')
+            ->livewireSubmitHandler('save')
+            ->footer([
+                Actions::make([
+                    Action::make('save')
+                        ->label('Enregistrer tous les Paramètres')
+                        ->icon('heroicon-o-check-circle')
+                        ->submit('save')
+                        ->keyBindings(['mod+s'])
+                        ->size('lg'),
+                ])
+                ->alignment(Alignment::End)
+                ->key('form-actions'),
+            ]);
+    }
+
+    public function save(): void
+    {
+        $state = $this->form->getState();
+
+        foreach ($state as $key => $value) {
+            StoreSetting::set($key, $value ?? '');
+        }
+
+        Notification::make()
+            ->title('Paramètres & SEO enregistrés avec succès !')
+            ->body('La couleur, les textes et les balises SEO ont été mis à jour sur tout le site.')
+            ->success()
+            ->send();
+    }
+}
