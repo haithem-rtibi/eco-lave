@@ -93,5 +93,6 @@
   "nav_catalog": "Catalog",
   "nav_track": "Track",
   "nav_whatsapp": "WhatsApp",
-  "buy_button": "Order Now"
+  "buy_button": "Order Now",
+  "order_already_closed": "This order is already completed or cancelled. Uploading a new receipt is not permitted."
 }

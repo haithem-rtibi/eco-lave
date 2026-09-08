@@ -27,7 +27,12 @@ class Login extends BaseLogin
 
     public function authenticate(): ?LoginResponse
     {
-        if (config('services.cloudflare.turnstile_enabled', true)) {
+        $turnstileEnabled = ! app()->runningUnitTests()
+            && \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0'
+            && config('services.cloudflare.turnstile_enabled', true)
+            && filled(\App\Models\StoreSetting::get('cloudflare_turnstile_secret_key') ?: config('services.cloudflare.turnstile_secret'));
+
+        if ($turnstileEnabled) {
             $validator = Validator::make(
                 ['turnstileToken' => $this->turnstileToken],
                 ['turnstileToken' => ['required', new TurnstileRule()]],

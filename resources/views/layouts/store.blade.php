@@ -23,7 +23,10 @@
     <meta name="twitter:description" content="@yield('og_description', $seoDesc ?? ($storeTagline ?? 'Le N°1 des abonnements et produits high-tech en Tunisie'))">
     <meta name="twitter:image" content="@yield('og_image', 'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=1200&auto=format&fit=crop&q=80')">
 
-    @if(!empty($pixelId))
+    @php
+        $cleanPixelId = preg_replace('/[^0-9]/', '', (string) ($pixelId ?? ''));
+    @endphp
+    @if(!empty($cleanPixelId))
         <!-- Meta Pixel Code (Facebook Ads Conversion Engine) -->
         <script>
         !function(f,b,e,v,n,t,s)
@@ -34,11 +37,11 @@
         t.src=v;s=b.getElementsByTagName(e)[0];
         s.parentNode.insertBefore(t,s)}(window, document,'script',
         'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '{{ $pixelId }}');
+        fbq('init', '{{ $cleanPixelId }}');
         fbq('track', 'PageView');
         </script>
         <noscript><img height="1" width="1" style="display:none"
-        src="https://www.facebook.com/tr?id={{ $pixelId }}&ev=PageView&noscript=1"/></noscript>
+        src="https://www.facebook.com/tr?id={{ $cleanPixelId }}&ev=PageView&noscript=1"/></noscript>
     @endif
 
     <!-- Fonts & Icons: Inter, Tajawal & Google Material Symbols Outlined (Stitch) -->

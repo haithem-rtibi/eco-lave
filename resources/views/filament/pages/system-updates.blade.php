@@ -78,7 +78,7 @@
                 <div class="space-y-3">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            {{ $info['version'] ?? ('v' . config('app.version', '1.3.5')) }}
+                            {{ $info['version'] ?? ('v' . config('app.version', '1.4.0')) }}
                         </span>
                         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">
                             <span class="su-pulse-dot"></span>

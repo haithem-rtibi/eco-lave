@@ -13,7 +13,10 @@ Route::post('/p/{slug}/checkout', [StoreController::class, 'checkout'])
     ->middleware('throttle:5,1'); // 5 orders/min per IP
 
 // Order Tracking & Receipt Upload
-Route::get('/track/{code?}', [StoreController::class, 'track'])->name('order.track');
+Route::get('/track/{code?}', [StoreController::class, 'track'])
+    ->name('order.track')
+    ->middleware('throttle:30,1'); // Max 30 track requests/min per IP to prevent brute-forcing
+
 Route::post('/track/{code}/receipt', [StoreController::class, 'uploadReceipt'])
     ->name('order.receipt.upload')
     ->middleware('throttle:3,1'); // 3 uploads/min per IP
@@ -29,10 +32,28 @@ Route::get('/lang/{locale}', function (string $locale) {
 // SEO Sitemap XML
 Route::get('/sitemap.xml', [StoreController::class, 'sitemap'])->name('sitemap');
 
-// Public Storage File Delivery Fallback for Shared Hosting
+// Public Storage File Delivery Fallback for Shared Hosting (Hardened against Traversal & Sensitive File Exposure)
 Route::get('/storage/{path}', function (string $path) {
-    if (!\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+    // 1. Prevent directory traversal and backslash manipulation
+    if (str_contains($path, '..') || str_contains($path, '\\') || str_starts_with($path, '/')) {
         abort(404);
     }
-    return \Illuminate\Support\Facades\Storage::disk('public')->response($path);
+
+    // 2. Block access to dangerous and executable file extensions
+    if (preg_match('/\.(php[0-9]?|phtml|phar|env|git|htaccess|htpasswd|sql|sh|bash|exe|bat|cmd|ini|conf|bak)$/i', $path)) {
+        abort(403);
+    }
+
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    if (!$disk->exists($path)) {
+        abort(404);
+    }
+
+    $fullPath = $disk->path($path);
+    if (is_dir($fullPath)) {
+        abort(404);
+    }
+
+    return $disk->response($path);
 })->where('path', '.*')->name('storage.local');
+

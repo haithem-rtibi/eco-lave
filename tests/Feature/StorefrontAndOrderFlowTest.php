@@ -238,5 +238,69 @@ class StorefrontAndOrderFlowTest extends TestCase
         $physicalResponse->assertStatus(200);
         $physicalResponse->assertSee('Paiement à la livraison (Espèces)');
     }
+
+    public function test_security_headers_are_attached_to_responses(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    }
+
+    public function test_storage_route_blocks_path_traversal_and_forbidden_extensions(): void
+    {
+        Storage::fake('public');
+
+        // Path traversal attempts must be blocked (403 or 404)
+        $traversal1 = $this->get('/storage/sub/../secret.txt');
+        $this->assertTrue(in_array($traversal1->status(), [403, 404]));
+
+        $traversal2 = $this->get('/storage/../.env');
+        $this->assertTrue(in_array($traversal2->status(), [403, 404]));
+
+        // Forbidden file extensions must return 403
+        $this->get('/storage/evil.php')->assertStatus(403);
+        $this->get('/storage/shell.sh')->assertStatus(403);
+        $this->get('/storage/dump.sql')->assertStatus(403);
+
+        // Legitimate existing public file must be served
+        Storage::disk('public')->put('test.jpg', 'fake-image-bytes');
+        $response = $this->get('/storage/test.jpg');
+        $response->assertStatus(200);
+    }
+
+    public function test_upload_receipt_rejected_on_closed_or_delivered_order(): void
+    {
+        Storage::fake('public');
+
+        $order = Order::create([
+            'tracking_code' => 'ORD-DELIV1',
+            'type' => 'digital_subscription',
+            'customer_name' => 'Foulen Test',
+            'customer_phone' => '22111333',
+            'subtotal' => 30.00,
+            'shipping_cost' => 0.00,
+            'total_amount' => 30.00,
+            'payment_method' => 'd17',
+            'payment_status' => 'verified',
+            'status' => 'delivered',
+            'digital_credentials' => 'Email: test@netflix.com',
+        ]);
+
+        $fakeReceipt = UploadedFile::fake()->image('late_receipt.png');
+
+        $response = $this->post('/track/' . $order->tracking_code . '/receipt', [
+            'payment_receipt' => $fakeReceipt,
+        ]);
+
+        $response->assertSessionHas('error');
+        $order->refresh();
+        $this->assertNull($order->payment_receipt_path);
+        $this->assertEquals('delivered', $order->status);
+    }
 }
+
 

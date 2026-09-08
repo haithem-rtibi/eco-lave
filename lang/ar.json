@@ -93,5 +93,6 @@
   "nav_catalog": "المنتجات",
   "nav_track": "التتبع",
   "nav_whatsapp": "واتساب",
-  "buy_button": "اطلب الآن"
+  "buy_button": "اطلب الآن",
+  "order_already_closed": "تم تسليم هذا الطلب بالفعل أو إلغاؤه. لا يمكن رفع وصل جديد."
 }

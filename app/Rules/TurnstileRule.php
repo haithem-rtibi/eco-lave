@@ -26,6 +26,10 @@ class TurnstileRule implements ValidationRule
         $secret = \App\Models\StoreSetting::get('cloudflare_turnstile_secret_key') 
             ?: config('services.cloudflare.turnstile_secret');
 
+        if (blank($secret)) {
+            return;
+        }
+
         if (blank($value)) {
             $fail(__('Veuillez valider le test de sécurité (Captcha).'));
             return;

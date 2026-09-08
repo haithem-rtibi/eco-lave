@@ -189,11 +189,12 @@ class StoreController extends Controller
      */
     public function track(Request $request, ?string $code = null)
     {
-        $trackingCode = $code ?? $request->query('code');
+        $rawCode = $code ?? $request->query('code', '');
+        $trackingCode = !empty($rawCode) ? substr(trim($rawCode), 0, 50) : null;
         $order = null;
 
         if ($trackingCode) {
-            $order = Order::with('items')->where('tracking_code', trim($trackingCode))->first();
+            $order = Order::with('items')->where('tracking_code', $trackingCode)->first();
         }
 
         $paymentMethod = null;
@@ -215,7 +216,11 @@ class StoreController extends Controller
      */
     public function uploadReceipt(Request $request, string $code)
     {
-        $order = Order::where('tracking_code', $code)->firstOrFail();
+        $order = Order::where('tracking_code', substr(trim($code), 0, 50))->firstOrFail();
+
+        if (in_array($order->status, ['delivered', 'cancelled'])) {
+            return back()->with('error', __('order_already_closed'));
+        }
 
         $request->validate([
             'payment_receipt' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
@@ -231,7 +236,13 @@ class StoreController extends Controller
             }
 
             $file = $request->file('payment_receipt');
-            $filename = 'receipt_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+            $extension = strtolower($file->guessExtension() ?: 'jpg');
+            if (! in_array($extension, $allowedExtensions)) {
+                $extension = 'jpg';
+            }
+
+            $filename = 'receipt_' . time() . '_' . Str::random(16) . '.' . $extension;
             $path = $file->storeAs('receipts', $filename, 'public');
 
             $order->update([
