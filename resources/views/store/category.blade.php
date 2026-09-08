@@ -122,7 +122,7 @@
             <div class="flex overflow-x-auto gap-2 py-1 scrollbar-none snap-x">
                 <a href="{{ route('category.show', $parentCategory->slug) }}"
                    class="snap-start shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition shadow-xs {{ empty($activeSubcategory) ? 'bg-emerald-600 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:border-emerald-500 hover:text-emerald-600' }}">
-                    <span>🔥</span>
+                    <span class="material-symbols-outlined text-[16px]">apps</span>
                     <span>{{ __('all') }}</span>
                 </a>
 

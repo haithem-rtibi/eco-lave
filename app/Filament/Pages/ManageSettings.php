@@ -6,6 +6,7 @@ use App\Models\StoreSetting;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -50,6 +51,13 @@ class ManageSettings extends Page
             'cloudflare_turnstile_enabled' => (bool) (StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0'),
             'cloudflare_turnstile_site_key' => StoreSetting::get('cloudflare_turnstile_site_key', config('services.cloudflare.turnstile_key')),
             'cloudflare_turnstile_secret_key' => StoreSetting::get('cloudflare_turnstile_secret_key', config('services.cloudflare.turnstile_secret')),
+            'pwa_enabled' => (bool) (StoreSetting::get('pwa_enabled', '1') !== '0'),
+            'pwa_name' => StoreSetting::get('pwa_name', StoreSetting::get('store_name', 'Spons Store')),
+            'pwa_short_name' => StoreSetting::get('pwa_short_name', 'Spons'),
+            'pwa_description' => StoreSetting::get('pwa_description', StoreSetting::get('store_tagline', 'Boutique en ligne en Tunisie')),
+            'pwa_theme_color' => StoreSetting::get('pwa_theme_color', StoreSetting::get('primary_color', '#059669')),
+            'pwa_background_color' => StoreSetting::get('pwa_background_color', '#ffffff'),
+            'pwa_icon' => StoreSetting::get('pwa_icon', ''),
         ]);
     }
 
@@ -178,6 +186,54 @@ class ManageSettings extends Page
                             ->label('Mots-clés SEO (Keywords)')
                             ->placeholder('netflix tunisie, spotify premium, d17 tunisie, abonnements digitaux'),
                     ]),
+
+                Section::make('Application Mobile Progressive (PWA)')
+                    ->description('Activez et personnalisez l\'application web installable sur smartphone (Android / iOS).')
+                    ->icon('heroicon-o-device-phone-mobile')
+                    ->schema([
+                        Toggle::make('pwa_enabled')
+                            ->label('Activer l\'Application Mobile (PWA)')
+                            ->helperText('Permet aux visiteurs d\'installer le site sous forme d\'application mobile avec icône sur leur écran d\'accueil.')
+                            ->default(true),
+
+                        Grid::make(2)->schema([
+                            TextInput::make('pwa_name')
+                                ->label('Nom Complet de l\'Application')
+                                ->placeholder('Ex: Spons Store Tunisie')
+                                ->required(),
+
+                            TextInput::make('pwa_short_name')
+                                ->label('Nom Court (Sous l\'icône mobile)')
+                                ->placeholder('Ex: Spons Store')
+                                ->maxLength(20)
+                                ->required(),
+                        ]),
+
+                        Textarea::make('pwa_description')
+                            ->label('Description de l\'Application (PWA)')
+                            ->placeholder('Ex: Achetez vos abonnements et produits au meilleur prix en Tunisie.')
+                            ->rows(2),
+
+                        Grid::make(2)->schema([
+                            ColorPicker::make('pwa_theme_color')
+                                ->label('Couleur de la Barre de Navigation (Theme Color)')
+                                ->helperText('Couleur du bandeau supérieur sur les smartphones.')
+                                ->default('#059669'),
+
+                            ColorPicker::make('pwa_background_color')
+                                ->label('Couleur de l\'Écran de Démarrage (Splash Screen)')
+                                ->helperText('Couleur de fond lors du lancement de l\'application.')
+                                ->default('#ffffff'),
+                        ]),
+
+                        FileUpload::make('pwa_icon')
+                            ->label('Icône de l\'Application (Écran d\'accueil)')
+                            ->disk('public')
+                            ->directory('pwa')
+                            ->image()
+                            ->maxSize(2048)
+                            ->helperText('Image carrée (512x512 PNG/WebP recommandé). Si non renseignée, l\'icône officielle par défaut est utilisée.'),
+                    ]),
             ]);
     }
 
@@ -215,6 +271,9 @@ class ManageSettings extends Page
         foreach ($state as $key => $value) {
             if (is_bool($value)) {
                 StoreSetting::set($key, $value ? '1' : '0');
+            } elseif (is_array($value)) {
+                $first = reset($value);
+                StoreSetting::set($key, is_string($first) ? $first : '');
             } else {
                 StoreSetting::set($key, $value ?? '');
             }
@@ -227,8 +286,8 @@ class ManageSettings extends Page
         }
 
         Notification::make()
-            ->title('Paramètres, Sécurité & Fuseau Horaire enregistrés !')
-            ->body('La couleur du thème, le Captcha Cloudflare, le fuseau horaire et les textes sont à jour.')
+            ->title('Paramètres, PWA & Fuseau Horaire enregistrés !')
+            ->body('La couleur du thème, la PWA, le Captcha Cloudflare, le fuseau horaire et les textes sont à jour.')
             ->success()
             ->send();
     }

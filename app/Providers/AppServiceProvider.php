@@ -34,8 +34,8 @@ class AppServiceProvider extends ServiceProvider
             // Ignore during early migrations / bootstrap
         }
 
-        // Global View Composer for Store Layout
-        \Illuminate\Support\Facades\View::composer('layouts.store', function ($view) {
+        // Global View Composer for Store Layout & Views
+        \Illuminate\Support\Facades\View::composer(['layouts.store', 'store.*'], function ($view) {
             try {
                 if (!isset($view->primaryColor)) {
                     $view->with('primaryColor', \App\Models\StoreSetting::get('primary_color', '#059669'));
@@ -46,6 +46,20 @@ class AppServiceProvider extends ServiceProvider
                 if (!isset($view->whatsapp)) {
                     $view->with('whatsapp', \App\Models\StoreSetting::get('whatsapp_number', '21629888999'));
                 }
+
+                // PWA Configuration
+                $pwaIcon = \App\Models\StoreSetting::get('pwa_icon');
+                $pwaIconUrl = !empty($pwaIcon)
+                    ? asset('storage/' . ltrim(str_replace(['../', '..\\'], '', $pwaIcon), '/'))
+                    : asset('icons/icon-192.png');
+
+                $view->with([
+                    'pwaEnabled' => \App\Models\StoreSetting::get('pwa_enabled', '1') !== '0',
+                    'pwaName' => \App\Models\StoreSetting::get('pwa_name', \App\Models\StoreSetting::get('store_name', 'Spons Store')),
+                    'pwaShortName' => \App\Models\StoreSetting::get('pwa_short_name', 'Spons'),
+                    'pwaThemeColor' => \App\Models\StoreSetting::get('pwa_theme_color', \App\Models\StoreSetting::get('primary_color', '#059669')),
+                    'pwaIconUrl' => $pwaIconUrl,
+                ]);
             } catch (\Throwable $e) {
                 // Fail silently
             }

@@ -195,12 +195,12 @@
 
                 @if($product->isPhysical())
                     <p class="text-[11px] sm:text-xs text-gray-500 flex items-center gap-1.5">
-                        <span>🚚</span>
+                        <span class="material-symbols-outlined text-[16px] text-gray-500">local_shipping</span>
                         <span>Frais de livraison : <strong>{{ number_format($shippingFee, 2) }} DT</strong></span>
                     </p>
                 @else
                     <p class="text-[11px] sm:text-xs text-emerald-700 font-semibold flex items-center gap-1.5">
-                        <span>⚡</span>
+                        <span class="material-symbols-outlined text-[16px] text-emerald-600">bolt</span>
                         <span>{{ __('express_activation') }}</span>
                     </p>
                 @endif
@@ -457,19 +457,5 @@
         </div>
     </div>
 </div>
-
-<!-- Sticky Bottom Bar on Mobile -->
-<div class="lg:hidden fixed bottom-0 inset-x-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 py-2.5 z-40 shadow-lg flex items-center justify-between gap-3 box-border">
-    <div class="min-w-0">
-        <span class="text-[9px] text-gray-400 block uppercase font-extrabold tracking-wider">Total</span>
-        <span class="text-lg font-black text-emerald-600 whitespace-nowrap">
-            {{ number_format($product->price + ($product->isPhysical() ? $shippingFee : 0), 2) }} <span class="text-xs font-bold">DT</span>
-        </span>
-    </div>
-    <a href="#order-form"
-       class="py-2.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0 active:scale-95">
-        <span>{{ __('buy_now') }}</span>
-        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-    </a>
-</div>
 @endsection
+

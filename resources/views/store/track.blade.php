@@ -334,47 +334,57 @@
                                       class="space-y-3 pt-1">
                                     @csrf
 
+                                    <!-- Native File Input always mounted in DOM -->
+                                    <input type="file"
+                                           id="receipt_file_input"
+                                           name="payment_receipt"
+                                           x-ref="fileInput"
+                                           required
+                                           accept="image/*"
+                                           class="sr-only"
+                                           @change="handleFile($event)">
+
                                     <!-- Interactive Upload Box with Live Preview & Keyframe Animation -->
                                     <div class="relative">
                                         <!-- Dropzone View when no image selected -->
-                                        <label x-show="!imagePreview"
-                                               class="border-2 border-dashed border-gray-300 hover:border-emerald-500 hover:bg-emerald-50/30 rounded-2xl p-5 text-center cursor-pointer transition-all duration-300 block group"
-                                               :class="{ 'border-emerald-500 bg-emerald-50/40 scale-[1.01]': isDragging }"
-                                               @dragover.prevent="isDragging = true"
-                                               @dragleave.prevent="isDragging = false"
-                                               @drop.prevent="isDragging = false; if ($event.dataTransfer.files.length) { $refs.fileInput.files = $event.dataTransfer.files; handleFile({ target: $refs.fileInput }); }">
+                                        <div x-show="!imagePreview"
+                                             @click="$refs.fileInput.click()"
+                                             role="button"
+                                             tabindex="0"
+                                             @keydown.enter="$refs.fileInput.click()"
+                                             class="border-2 border-dashed border-gray-300 hover:border-emerald-500 hover:bg-emerald-50/40 rounded-2xl p-5 text-center cursor-pointer transition-all duration-300 block group active:scale-[0.99] select-none"
+                                             :class="{ 'border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20 scale-[1.01]': isDragging }"
+                                             @dragover.prevent="isDragging = true"
+                                             @dragleave.prevent="isDragging = false"
+                                             @drop.prevent="isDragging = false; if ($event.dataTransfer.files.length) { $refs.fileInput.files = $event.dataTransfer.files; handleFile({ target: $refs.fileInput }); }">
                                             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center mb-2 group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition duration-300 shadow-xs">
                                                 <span class="material-symbols-outlined text-[26px]">cloud_upload</span>
                                             </div>
                                             <p class="font-extrabold text-xs sm:text-sm text-gray-800">{{ __('upload_receipt_card_title') }}</p>
                                             <p class="text-[11px] text-gray-500 mt-0.5">{{ __('upload_receipt_hint') }}</p>
-                                            <input type="file"
-                                                   name="payment_receipt"
-                                                   x-ref="fileInput"
-                                                   required
-                                                   accept="image/*"
-                                                   class="hidden"
-                                                   @change="handleFile($event)">
-                                        </label>
+                                        </div>
 
                                         <!-- Animated Live Preview Box when image selected -->
                                         <div x-show="imagePreview"
                                              x-cloak
-                                             class="relative overflow-hidden rounded-2xl p-3.5 sm:p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white border-2 border-emerald-500 shadow-xl transition-all duration-500 transform scale-100">
-                                            <!-- Shimmer background glow -->
-                                            <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none animate-pulse"></div>
+                                             x-transition:enter="transition ease-out duration-300"
+                                             x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                                             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                             class="relative overflow-hidden rounded-2xl p-3.5 sm:p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white border-2 border-emerald-500 shadow-xl ring-4 ring-emerald-500/20 transition-all duration-300">
+                                            <!-- Ambient pulsating glow effect -->
+                                            <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-500/25 rounded-full blur-2xl pointer-events-none animate-pulse"></div>
 
                                             <div class="flex items-center gap-3 sm:gap-4 relative z-10">
                                                 <!-- Animated Preview Image -->
-                                                <div class="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border border-emerald-400/50 shadow-md group">
-                                                    <img :src="imagePreview" alt="Aperçu reçu" class="w-full h-full object-cover transition duration-300 group-hover:scale-110">
+                                                <div class="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border-2 border-emerald-400 shadow-md group">
+                                                    <img :src="imagePreview" alt="Aperçu reçu" class="w-full h-full object-cover transition duration-300 group-hover:scale-105">
                                                     <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                                                         <span class="material-symbols-outlined text-white text-[20px]">visibility</span>
                                                     </div>
                                                 </div>
 
-                                                <!-- File Information & Status -->
-                                                <div class="flex-1 min-w-0 space-y-1">
+                                                <!-- File Information & Actions -->
+                                                <div class="flex-1 min-w-0 space-y-1.5">
                                                     <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-emerald-400/30">
                                                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                                                         <span>{{ __('receipt_selected_ready') }}</span>
@@ -383,12 +393,18 @@
                                                     <p class="text-xs sm:text-sm font-bold text-white truncate" x-text="fileName"></p>
                                                     <p class="text-[10px] text-slate-400 font-mono" x-text="fileSize"></p>
 
-                                                    <div class="pt-1">
+                                                    <div class="pt-1 flex items-center gap-3">
+                                                        <button type="button"
+                                                                @click="clearFile(); $nextTick(() => $refs.fileInput.click());"
+                                                                class="inline-flex items-center gap-1 text-[11px] text-emerald-300 hover:text-emerald-200 font-bold transition">
+                                                            <span class="material-symbols-outlined text-[14px]">refresh</span>
+                                                            <span>{{ __('change_image') }}</span>
+                                                        </button>
                                                         <button type="button"
                                                                 @click="clearFile()"
                                                                 class="inline-flex items-center gap-1 text-[11px] text-red-400 hover:text-red-300 font-bold transition">
-                                                            <span class="material-symbols-outlined text-[14px]">delete</span>
-                                                            <span>{{ __('change_image') }}</span>
+                                                            <span class="material-symbols-outlined text-[14px]">close</span>
+                                                            <span>{{ __('cancel') }}</span>
                                                         </button>
                                                     </div>
                                                 </div>

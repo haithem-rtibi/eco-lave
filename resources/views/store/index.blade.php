@@ -31,6 +31,88 @@
          }
      }">
 
+    @if(!empty($pwaEnabled))
+    <!-- PWA Smart Install Notification Banner -->
+    <div x-data="{
+            showInstallBanner: false,
+            deferredPrompt: null,
+            init() {
+                if (localStorage.getItem('pwa_dismissed') === '1') {
+                    return;
+                }
+                if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+                    return;
+                }
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    this.deferredPrompt = e;
+                    this.showInstallBanner = true;
+                });
+                setTimeout(() => {
+                    if (localStorage.getItem('pwa_dismissed') !== '1' && !window.matchMedia('(display-mode: standalone)').matches && !this.showInstallBanner) {
+                        this.showInstallBanner = true;
+                    }
+                }, 2500);
+            },
+            async installApp() {
+                if (this.deferredPrompt) {
+                    this.deferredPrompt.prompt();
+                    const choiceResult = await this.deferredPrompt.userChoice;
+                    if (choiceResult && choiceResult.outcome === 'accepted') {
+                        localStorage.setItem('pwa_dismissed', '1');
+                        this.showInstallBanner = false;
+                    }
+                    this.deferredPrompt = null;
+                } else {
+                    alert('Pour installer l\'application sur votre téléphone :\n1. Appuyez sur le bouton Partager (ou Menu ⋮)\n2. Sélectionnez \"Ajouter à l\'écran d\'accueil\"');
+                    localStorage.setItem('pwa_dismissed', '1');
+                    this.showInstallBanner = false;
+                }
+            },
+            dismissBanner() {
+                localStorage.setItem('pwa_dismissed', '1');
+                this.showInstallBanner = false;
+            }
+         }"
+         x-show="showInstallBanner"
+         x-cloak
+         x-transition:enter="transition ease-out duration-300 transform"
+         x-transition:enter-start="-translate-y-4 opacity-0"
+         x-transition:enter-end="translate-y-0 opacity-100"
+         x-transition:leave="transition ease-in duration-200 transform"
+         x-transition:leave-start="translate-y-0 opacity-100"
+         x-transition:leave-end="-translate-y-4 opacity-0"
+         class="w-full bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white p-3.5 sm:p-4 rounded-2xl border border-emerald-500/30 shadow-lg relative overflow-hidden">
+        
+        <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-emerald-500/15 rounded-full blur-xl pointer-events-none"></div>
+
+        <div class="flex items-center justify-between gap-3 relative z-10">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="{{ $pwaIconUrl }}" alt="App Icon" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shadow-md border border-emerald-400/40 shrink-0 object-cover">
+                <div class="min-w-0">
+                    <h4 class="font-extrabold text-xs sm:text-sm text-white truncate">{{ __('install_app_title') }} - {{ $pwaShortName ?? ($storeName ?? 'Spons') }}</h4>
+                    <p class="text-[11px] text-emerald-200/90 truncate sm:whitespace-normal">{{ __('install_app_desc') }}</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button"
+                        @click="installApp()"
+                        class="px-3.5 sm:px-4 py-1.5 sm:py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow-md transition active:scale-95 flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">download</span>
+                    <span>{{ __('install_app_btn') }}</span>
+                </button>
+                <button type="button"
+                        @click="dismissBanner()"
+                        class="p-1.5 text-gray-400 hover:text-white rounded-lg transition"
+                        title="{{ __('cancel') }}">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    @endif
+
     <!-- Hero Banner (Stitch Screen 1 & 2) -->
     <section class="w-full">
         <div class="relative w-full bg-slate-950 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-emerald-900/30 flex flex-col justify-end p-5 sm:p-10 min-h-[220px] sm:min-h-[280px]">
@@ -72,19 +154,19 @@
             <button type="button" @click="selectedFilter = 'all'"
                     :class="selectedFilter === 'all' && !'{{ request('category') }}' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:border-emerald-500 hover:text-emerald-600'"
                     class="snap-start shrink-0 flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold transition shadow-xs">
-                <span>🔥</span> <span>{{ __('all') }}</span>
+                <span class="material-symbols-outlined text-[16px]">apps</span> <span>{{ __('all') }}</span>
             </button>
 
             <button type="button" @click="selectedFilter = 'digital_subscription'"
                     :class="selectedFilter === 'digital_subscription' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:border-emerald-500 hover:text-emerald-600'"
                     class="snap-start shrink-0 flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold transition shadow-xs">
-                <span>⚡</span> <span>{{ __('digital_subscriptions') }}</span>
+                <span class="material-symbols-outlined text-[16px]">bolt</span> <span>{{ __('digital_subscriptions') }}</span>
             </button>
 
             <button type="button" @click="selectedFilter = 'physical'"
                     :class="selectedFilter === 'physical' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:border-emerald-500 hover:text-emerald-600'"
                     class="snap-start shrink-0 flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold transition shadow-xs">
-                <span>📦</span> <span>{{ __('physical_products') }}</span>
+                <span class="material-symbols-outlined text-[16px]">inventory_2</span> <span>{{ __('physical_products') }}</span>
             </button>
 
             @foreach($categories as $cat)

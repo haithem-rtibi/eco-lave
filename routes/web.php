@@ -61,3 +61,7 @@ Route::get('/storage/{path}', function (string $path) {
     return $disk->response($path);
 })->where('path', '.*')->name('storage.local');
 
+// Progressive Web App (PWA) Manifest
+Route::get('/manifest.json', [\App\Http\Controllers\PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/manifest.webmanifest', [\App\Http\Controllers\PwaController::class, 'manifest'])->name('pwa.webmanifest');
+

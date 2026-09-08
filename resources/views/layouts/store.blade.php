@@ -23,6 +23,17 @@
     <meta name="twitter:description" content="@yield('og_description', $seoDesc ?? ($storeTagline ?? 'Le N°1 des abonnements et produits high-tech en Tunisie'))">
     <meta name="twitter:image" content="@yield('og_image', 'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=1200&auto=format&fit=crop&q=80')">
 
+    @if(!empty($pwaEnabled))
+    <!-- PWA Web App Manifest & Mobile Meta -->
+    <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <meta name="theme-color" content="{{ $pwaThemeColor ?? ($primaryColor ?? '#059669') }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="{{ $pwaShortName ?? ($storeName ?? 'Spons') }}">
+    <link rel="apple-touch-icon" href="{{ $pwaIconUrl }}">
+    @endif
+
     @php
         $cleanPixelId = preg_replace('/[^0-9]/', '', (string) ($pixelId ?? ''));
     @endphp
@@ -270,21 +281,30 @@
 
     <!-- Main Content -->
     <main class="flex-grow w-full max-w-full pb-16 sm:pb-8">
+        <!-- Prominent Fixed Top Notification (Visible at top on Mobile & Desktop) -->
         @if(session('success'))
-            <div class="max-w-4xl mx-auto px-3 sm:px-4 mt-4">
-                <div class="p-3 sm:p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center gap-2.5 shadow-xs">
-                    <span class="text-lg shrink-0">✅</span>
-                    <span>{{ session('success') }}</span>
+            <div x-data="{ show: true }" x-show="show" x-transition.duration.300ms
+                 class="fixed top-4 inset-x-3 sm:inset-x-auto {{ in_array(app()->getLocale(), ['ar', 'tn']) ? 'sm:left-6' : 'sm:right-6' }} sm:max-w-md z-50 shadow-2xl rounded-2xl bg-emerald-700 text-white p-3.5 sm:p-4 flex items-center justify-between gap-3 border border-emerald-500 animate-in fade-in slide-in-from-top-4 duration-300">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="material-symbols-outlined text-[22px] text-emerald-200 shrink-0">check_circle</span>
+                    <span class="text-xs sm:text-sm font-bold leading-tight">{{ session('success') }}</span>
                 </div>
+                <button type="button" @click="show = false" class="text-emerald-200 hover:text-white transition p-1 shrink-0" aria-label="Fermer">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
             </div>
         @endif
 
         @if(session('error'))
-            <div class="max-w-4xl mx-auto px-3 sm:px-4 mt-4">
-                <div class="p-3 sm:p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm font-bold flex items-center gap-2.5 shadow-xs">
-                    <span class="text-lg shrink-0">⚠️</span>
-                    <span>{{ session('error') }}</span>
+            <div x-data="{ show: true }" x-show="show" x-transition.duration.300ms
+                 class="fixed top-4 inset-x-3 sm:inset-x-auto {{ in_array(app()->getLocale(), ['ar', 'tn']) ? 'sm:left-6' : 'sm:right-6' }} sm:max-w-md z-50 shadow-2xl rounded-2xl bg-red-700 text-white p-3.5 sm:p-4 flex items-center justify-between gap-3 border border-red-500 animate-in fade-in slide-in-from-top-4 duration-300">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="material-symbols-outlined text-[22px] text-red-200 shrink-0">error</span>
+                    <span class="text-xs sm:text-sm font-bold leading-tight">{{ session('error') }}</span>
                 </div>
+                <button type="button" @click="show = false" class="text-red-200 hover:text-white transition p-1 shrink-0" aria-label="Fermer">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
             </div>
         @endif
 
@@ -318,13 +338,6 @@
            class="flex-1 flex flex-col items-center justify-center py-1 text-center transition {{ request()->routeIs('categories.*') || request()->routeIs('category.*') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
             <span class="material-symbols-outlined text-[20px] leading-none">category</span>
             <span class="text-[9px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_categories') }}</span>
-        </a>
-
-        <!-- Catalogue -->
-        <a href="{{ route('store.index') }}#catalog"
-           class="flex-1 flex flex-col items-center justify-center py-1 text-center transition {{ request()->has('type') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
-            <span class="material-symbols-outlined text-[20px] leading-none">grid_view</span>
-            <span class="text-[9px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_catalog') }}</span>
         </a>
 
         <!-- Suivi -->
@@ -375,6 +388,21 @@
             </div>
         </div>
     </footer>
+
+    @if(!empty($pwaEnabled))
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js').then(function(registration) {
+                    console.log('PWA ServiceWorker registered with scope: ', registration.scope);
+                }).catch(function(error) {
+                    console.warn('PWA ServiceWorker registration failed: ', error);
+                });
+            });
+        }
+    </script>
+    @endif
 
 </body>
 </html>
