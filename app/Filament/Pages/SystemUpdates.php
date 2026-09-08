@@ -39,7 +39,7 @@ class SystemUpdates extends Page
                 ->icon('heroicon-o-arrow-path')
                 ->color('primary')
                 ->action(function () {
-                    $version = 'v' . config('app.version', '1.3.4');
+                    $version = 'v' . config('app.version', '1.3.5');
                     Cache::forget('system_git_updates');
                     Cache::forget('system_git_updates_' . $version);
                     Notification::make()
@@ -65,7 +65,7 @@ class SystemUpdates extends Page
 
     public function generateMarkdownReport(array $info): string
     {
-        $version = $info['version'] ?? ('v' . config('app.version', '1.3.4'));
+        $version = $info['version'] ?? ('v' . config('app.version', '1.3.5'));
         $date = now()->format('d/m/Y à H:i:s');
         $tz = config('app.timezone', 'Africa/Tunis');
         $commit = $info['current_commit'] ?? 'master';
@@ -156,7 +156,7 @@ class SystemUpdates extends Page
 
     public function getSystemInfo(): array
     {
-        $version = 'v' . config('app.version', '1.3.4');
+        $version = 'v' . config('app.version', '1.3.5');
         $cacheKey = 'system_git_updates_' . $version;
 
         $cached = Cache::get($cacheKey);
