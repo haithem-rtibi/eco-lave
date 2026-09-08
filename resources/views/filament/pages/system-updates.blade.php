@@ -85,7 +85,7 @@
                             <span>Production Stable</span>
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/20">
-                            <span>⚡</span>
+                            <x-filament::icon icon="heroicon-m-bolt" class="w-3.5 h-3.5" />
                             <span>CI/CD Webhook Actif</span>
                         </span>
                     </div>
@@ -209,7 +209,8 @@
                             @click="selectedType = 'feat'"
                             :class="selectedType === 'feat' ? 'bg-emerald-600 text-white font-bold' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-emerald-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'"
                             class="px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
-                        <span>✨ Fonctionnalités</span>
+                        <x-filament::icon icon="heroicon-m-sparkles" class="w-3.5 h-3.5" />
+                        <span>Fonctionnalités</span>
                         <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/20">{{ $counts['feat'] }}</span>
                     </button>
 
@@ -217,7 +218,8 @@
                             @click="selectedType = 'fix'"
                             :class="selectedType === 'fix' ? 'bg-amber-600 text-white font-bold' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'"
                             class="px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
-                        <span>🛠️ Correctifs</span>
+                        <x-filament::icon icon="heroicon-m-wrench" class="w-3.5 h-3.5" />
+                        <span>Correctifs</span>
                         <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/20">{{ $counts['fix'] }}</span>
                     </button>
 
@@ -225,7 +227,8 @@
                             @click="selectedType = 'security'"
                             :class="selectedType === 'security' ? 'bg-red-600 text-white font-bold' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'"
                             class="px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
-                        <span>🛡️ Sécurité</span>
+                        <x-filament::icon icon="heroicon-m-shield-check" class="w-3.5 h-3.5" />
+                        <span>Sécurité</span>
                         <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/20">{{ $counts['security'] }}</span>
                     </button>
 
@@ -233,7 +236,8 @@
                             @click="selectedType = 'chore'"
                             :class="selectedType === 'chore' ? 'bg-indigo-600 text-white font-bold' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'"
                             class="px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
-                        <span>⚙️ Maintenance</span>
+                        <x-filament::icon icon="heroicon-m-cog-6-tooth" class="w-3.5 h-3.5" />
+                        <span>Maintenance</span>
                         <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/20">{{ $counts['chore'] }}</span>
                     </button>
                 </div>

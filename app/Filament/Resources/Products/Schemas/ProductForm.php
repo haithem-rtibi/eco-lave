@@ -34,12 +34,12 @@ class ProductForm
 
                             TextInput::make('badge')
                                 ->label('Badge Promo (Optionnel)')
-                                ->placeholder('Ex: Promo -30%, Best Seller 🔥'),
+                                ->placeholder('Ex: Promo -30%, Best Seller'),
 
                             Select::make('is_featured')
                                 ->label('Mise en avant')
                                 ->options([
-                                    1 => '⭐ Oui, afficher en tête',
+                                    1 => 'Oui, afficher en tête',
                                     0 => 'Non',
                                 ])
                                 ->default(1),

@@ -172,7 +172,8 @@
             @foreach($categories as $cat)
                 <a href="{{ route('category.show', $cat->slug) }}"
                    class="snap-start shrink-0 flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold transition shadow-xs {{ optional($selectedCategory)->id === $cat->id ? 'bg-emerald-600 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:border-emerald-500 hover:text-emerald-600' }}">
-                    <span>{{ $cat->icon ?: '🏷️' }}</span> <span>{{ $cat->name }}</span>
+                    <span class="material-symbols-outlined text-[15px] text-emerald-600">label</span>
+                    <span>{{ $cat->name }}</span>
                     @if($cat->products_count > 0)
                         <span class="text-[10px] opacity-75 font-mono">({{ $cat->products_count }})</span>
                     @endif
@@ -216,7 +217,7 @@
 
                             @if($product->badge)
                                 <span class="bg-red-600 text-white text-[8px] sm:text-[9px] font-black px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs truncate max-w-[50%]">
-                                    {{ $product->badge }}
+                                    {{ trim(preg_replace('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u', '', $product->badge)) }}
                                 </span>
                             @endif
                         </div>
@@ -242,8 +243,9 @@
 
                                 @if($product->category)
                                     <a href="{{ route('category.show', $product->category->slug) }}"
-                                       class="text-[9px] text-gray-500 hover:text-emerald-600 bg-gray-100 hover:bg-emerald-50 px-1.5 py-0.5 rounded font-semibold transition truncate max-w-[85px]">
-                                        {{ $product->category->icon ?: '🏷️' }} {{ $product->category->name }}
+                                       class="inline-flex items-center gap-1 text-[9px] text-gray-500 hover:text-emerald-600 bg-gray-100 hover:bg-emerald-50 px-1.5 py-0.5 rounded font-semibold transition truncate max-w-[95px]">
+                                        <span class="material-symbols-outlined text-[11px] text-emerald-600">label</span>
+                                        <span class="truncate">{{ $product->category->name }}</span>
                                     </a>
                                 @endif
                             </div>

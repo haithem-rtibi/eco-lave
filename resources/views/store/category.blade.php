@@ -91,26 +91,33 @@
             <div class="absolute inset-0 bg-gradient-to-tr from-slate-950 via-slate-900/90 to-emerald-950/80"></div>
             <div class="absolute -right-16 -bottom-16 w-80 h-80 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
-            <div class="relative z-10 flex flex-col gap-2.5 max-w-2xl">
+            <div class="relative z-10 flex flex-col gap-3 max-w-2xl">
                 <div class="flex items-center gap-2 flex-wrap">
                     <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 font-bold text-[11px] sm:text-xs px-3 py-1 rounded-full w-fit border border-emerald-400/30 uppercase tracking-wider backdrop-blur-md">
-                        <span>{{ $category->icon ?: '📁' }}</span>
+                        <span class="material-symbols-outlined text-[14px]">category</span>
                         <span>{{ $category->parent ? $category->parent->name : __('official_tn_offers') }}</span>
                     </span>
 
-                    <span class="text-[11px] text-slate-300 font-bold bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10">
-                        {{ __('offers_count', ['count' => $products->count()]) }}
+                    <span class="inline-flex items-center gap-1 text-[11px] text-slate-300 font-bold bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10 backdrop-blur-md">
+                        <span class="material-symbols-outlined text-[12px] text-emerald-400">inventory_2</span>
+                        <span>{{ __('offers_count', ['count' => $products->count()]) }}</span>
                     </span>
                 </div>
 
-                <h1 class="text-xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
                     {{ $category->name }}
                 </h1>
 
                 @if(!empty($category->description))
-                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium line-clamp-3">
-                        {{ $category->description }}
-                    </p>
+                    <!-- Structured Glassmorphic Description Card -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 sm:p-4 text-slate-200 shadow-sm">
+                        <div class="flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-[18px] text-emerald-400 shrink-0 mt-0.5">info</span>
+                            <p class="text-xs sm:text-sm leading-relaxed font-medium">
+                                {{ $category->description }}
+                            </p>
+                        </div>
+                    </div>
                 @endif
             </div>
         </div>
@@ -129,7 +136,7 @@
                 @foreach($subcategories as $sub)
                     <a href="{{ route('category.show', $parentCategory->slug) }}?sub={{ $sub->slug }}"
                        class="snap-start shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition shadow-xs {{ optional($activeSubcategory)->id === $sub->id ? 'bg-emerald-600 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:border-emerald-500 hover:text-emerald-600' }}">
-                        <span>{{ $sub->icon ?: '🏷️' }}</span>
+                        <span class="material-symbols-outlined text-[15px] {{ optional($activeSubcategory)->id === $sub->id ? 'text-white' : 'text-emerald-600' }}">label</span>
                         <span>{{ $sub->name }}</span>
                         @if($sub->products_count > 0)
                             <span class="text-[10px] opacity-75 font-mono">({{ $sub->products_count }})</span>
@@ -168,7 +175,7 @@
 
                             @if($product->badge)
                                 <span class="bg-red-600 text-white text-[8px] sm:text-[9px] font-black px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs truncate max-w-[50%]">
-                                    {{ $product->badge }}
+                                    {{ trim(preg_replace('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u', '', $product->badge)) }}
                                 </span>
                             @endif
                         </div>

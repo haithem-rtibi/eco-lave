@@ -210,8 +210,9 @@
                     <span class="font-extrabold text-sm sm:text-base md:text-lg tracking-tight text-gray-900 block leading-tight truncate group-hover:text-emerald-600 transition">
                         {{ explode(' - ', $storeName ?? 'Spons Store')[0] }}
                     </span>
-                    <span class="text-[9px] sm:text-[10px] text-emerald-600 font-extrabold uppercase tracking-wider block truncate">
-                        Tunisie 🇹🇳
+                    <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] text-emerald-600 font-extrabold uppercase tracking-wider truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                        <span>Tunisie</span>
                     </span>
                 </div>
             </a>
@@ -231,20 +232,20 @@
                     <div x-show="open" x-cloak
                          class="absolute {{ in_array(app()->getLocale(), ['ar', 'tn']) ? 'left-0' : 'right-0' }} mt-1.5 w-40 bg-white rounded-2xl shadow-xl border border-gray-100 py-1.5 z-50 text-xs font-semibold overflow-hidden">
                         <a href="{{ route('lang.switch', 'fr') }}"
-                           class="flex items-center gap-2 px-3 py-2 hover:bg-emerald-50 transition {{ app()->getLocale() === 'fr' ? 'text-emerald-600 font-bold bg-emerald-50/60' : 'text-gray-700' }}">
-                            <span>🇫🇷</span> <span>Français</span>
+                           class="flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 transition {{ app()->getLocale() === 'fr' ? 'text-emerald-600 font-bold bg-emerald-50/60' : 'text-gray-700' }}">
+                            <span class="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[9px] text-gray-700 uppercase shrink-0">FR</span> <span>Français</span>
                         </a>
                         <a href="{{ route('lang.switch', 'tn') }}"
-                           class="flex items-center gap-2 px-3 py-2 hover:bg-emerald-50 transition {{ app()->getLocale() === 'tn' ? 'text-emerald-600 font-bold bg-emerald-50/60' : 'text-gray-700' }}">
-                            <span>🇹🇳</span> <span>تونسي (دارجة)</span>
+                           class="flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 transition {{ app()->getLocale() === 'tn' ? 'text-emerald-600 font-bold bg-emerald-50/60' : 'text-gray-700' }}">
+                            <span class="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[9px] text-gray-700 uppercase shrink-0">TN</span> <span>تونسي (دارجة)</span>
                         </a>
                         <a href="{{ route('lang.switch', 'ar') }}"
-                           class="flex items-center gap-2 px-3 py-2 hover:bg-emerald-50 transition {{ app()->getLocale() === 'ar' ? 'text-emerald-600 font-bold bg-emerald-50/60' : 'text-gray-700' }}">
-                            <span>🇸🇦</span> <span>العربية</span>
+                           class="flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 transition {{ app()->getLocale() === 'ar' ? 'text-emerald-600 font-bold bg-emerald-50/60' : 'text-gray-700' }}">
+                            <span class="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[9px] text-gray-700 uppercase shrink-0">AR</span> <span>العربية</span>
                         </a>
                         <a href="{{ route('lang.switch', 'en') }}"
-                           class="flex items-center gap-2 px-3 py-2 hover:bg-emerald-50 transition {{ app()->getLocale() === 'en' ? 'text-emerald-600 font-bold bg-emerald-50/60' : 'text-gray-700' }}">
-                            <span>🇬🇧</span> <span>English</span>
+                           class="flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 transition {{ app()->getLocale() === 'en' ? 'text-emerald-600 font-bold bg-emerald-50/60' : 'text-gray-700' }}">
+                            <span class="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[9px] text-gray-700 uppercase shrink-0">EN</span> <span>English</span>
                         </a>
                     </div>
                 </div>
@@ -364,21 +365,45 @@
         <div class="max-w-6xl mx-auto px-4 space-y-4">
             <!-- Trust Pillars -->
             <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-gray-700 font-bold text-xs sm:text-sm">
-                <span class="inline-flex items-center gap-1.5">🇹🇳 {{ __('safe_payment') }}</span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-emerald-600 text-[16px]">verified_user</span>
+                    <span>{{ __('safe_payment') }}</span>
+                </span>
                 <span class="text-gray-300">•</span>
-                <span class="inline-flex items-center gap-1.5">⚡ {{ __('express_activation') }}</span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-emerald-600 text-[16px]">bolt</span>
+                    <span>{{ __('express_activation') }}</span>
+                </span>
                 <span class="text-gray-300">•</span>
-                <span class="inline-flex items-center gap-1.5">🚚 {{ __('delivery_24h') }}</span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-emerald-600 text-[16px]">local_shipping</span>
+                    <span>{{ __('delivery_24h') }}</span>
+                </span>
                 <span class="text-gray-300">•</span>
-                <span class="inline-flex items-center gap-1.5">🛡️ {{ __('guaranteed_100') }}</span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-emerald-600 text-[16px]">shield</span>
+                    <span>{{ __('guaranteed_100') }}</span>
+                </span>
             </div>
 
             <!-- Accepted Payment Badges in Tunisia -->
             <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <span class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 font-bold text-[10px] border border-gray-200">📬 D17 Poste Tunisienne</span>
-                <span class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 font-bold text-[10px] border border-gray-200">💳 Sobflous</span>
-                <span class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 font-bold text-[10px] border border-gray-200">🚚 Paiement à la Livraison (COD)</span>
-                <span class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 font-bold text-[10px] border border-gray-200">🏦 Virement Bancaire (RIB)</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 font-bold text-[10px] border border-gray-200">
+                    <span class="material-symbols-outlined text-[14px] text-gray-500">payments</span>
+                    <span>D17 Poste Tunisienne</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 font-bold text-[10px] border border-gray-200">
+                    <span class="material-symbols-outlined text-[14px] text-gray-500">credit_card</span>
+                    <span>Sobflous</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 font-bold text-[10px] border border-gray-200">
+                    <span class="material-symbols-outlined text-[14px] text-gray-500">local_shipping</span>
+                    <span>Paiement à la Livraison (COD)</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 font-bold text-[10px] border border-gray-200">
+                    <span class="material-symbols-outlined text-[14px] text-gray-500">account_balance</span>
+                    <span>Virement Bancaire (RIB)</span>
+                </span>
             </div>
 
             <!-- Copyright & App Version -->

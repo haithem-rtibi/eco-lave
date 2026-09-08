@@ -55,7 +55,7 @@ class StoreController extends Controller
         $storeTagline = StoreSetting::get('store_tagline', 'Le N°1 des abonnements et produits high-tech en Tunisie');
         $primaryColor = StoreSetting::get('primary_color', '#10b981');
         $whatsapp = StoreSetting::get('whatsapp_number', '21629888999');
-        $announcement = StoreSetting::get('announcement_bar', '🔥 Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !');
+        $announcement = StoreSetting::get('announcement_bar', 'Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !');
 
         $seoTitle = StoreSetting::get('seo_meta_title', 'Spons Store - Boutique Abonnements & High-Tech en Tunisie');
         $seoDesc = StoreSetting::get('seo_meta_description', 'Achetez vos comptes Netflix 4K, abonnements Spotify et produits high-tech par D17 ou à la livraison partout en Tunisie.');
@@ -303,7 +303,7 @@ class StoreController extends Controller
         $storeTagline = StoreSetting::get('store_tagline', 'Le N°1 des abonnements et produits high-tech en Tunisie');
         $primaryColor = StoreSetting::get('primary_color', '#10b981');
         $whatsapp = StoreSetting::get('whatsapp_number', '21629888999');
-        $announcement = StoreSetting::get('announcement_bar', '🔥 Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !');
+        $announcement = StoreSetting::get('announcement_bar', 'Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !');
 
         $seoTitle = __('all_categories') . ' - ' . ($storeName ?? 'Spons Store');
         $seoDesc = __('browse_categories_desc') . ' - ' . ($storeTagline ?? '');
@@ -386,7 +386,7 @@ class StoreController extends Controller
         $storeTagline = StoreSetting::get('store_tagline', 'Le N°1 des abonnements et produits high-tech en Tunisie');
         $primaryColor = StoreSetting::get('primary_color', '#10b981');
         $whatsapp = StoreSetting::get('whatsapp_number', '21629888999');
-        $announcement = StoreSetting::get('announcement_bar', '🔥 Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !');
+        $announcement = StoreSetting::get('announcement_bar', 'Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !');
 
         $seoTitle = $category->seo_meta_title ?: ($category->name . ' - ' . ($storeName ?? 'Spons Store') . ' Tunisie');
         $seoDesc = $category->seo_meta_description ?: ($category->description ?: ($category->name . ' aux meilleurs prix en Tunisie avec paiement D17, Sobflous et livraison rapide.'));

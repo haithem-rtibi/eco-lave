@@ -42,7 +42,7 @@ class ManageSettings extends Page
             'primary_color' => StoreSetting::get('primary_color', '#059669'),
             'timezone' => StoreSetting::get('timezone', 'Africa/Tunis'),
             'whatsapp_number' => StoreSetting::get('whatsapp_number', '21629888999'),
-            'announcement_bar' => StoreSetting::get('announcement_bar', '🔥 Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !'),
+            'announcement_bar' => StoreSetting::get('announcement_bar', 'Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !'),
             'shipping_fee' => StoreSetting::get('shipping_fee', '7.00'),
             'seo_meta_title' => StoreSetting::get('seo_meta_title', 'TN Store - Boutique Abonnements & High-Tech en Tunisie'),
             'seo_meta_description' => StoreSetting::get('seo_meta_description', 'Achetez vos comptes Netflix 4K, abonnements Spotify et produits high-tech par D17 ou à la livraison partout en Tunisie.'),
@@ -108,7 +108,7 @@ class ManageSettings extends Page
                         Grid::make(3)->schema([
                             TextInput::make('announcement_bar')
                                 ->label('Bandeau d\'Annonce Supérieur (Promotion)')
-                                ->placeholder('Ex: 🔥 Livraison Express 24h & Activation immédiate par WhatsApp !')
+                                ->placeholder('Ex: Livraison Express 24h & Activation immédiate par WhatsApp !')
                                 ->columnSpan(2),
 
                             TextInput::make('shipping_fee')

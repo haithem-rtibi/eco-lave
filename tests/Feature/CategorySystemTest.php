@@ -72,7 +72,7 @@ class CategorySystemTest extends TestCase
     {
         Category::create([
             'name' => 'Abonnements IPTV',
-            'icon' => '📺',
+            'icon' => 'tv',
             'is_active' => true,
         ]);
 
@@ -80,7 +80,6 @@ class CategorySystemTest extends TestCase
 
         $response->assertSuccessful();
         $response->assertSee('Abonnements IPTV');
-        $response->assertSee('📺');
         $response->assertSee('BreadcrumbList');
     }
 
@@ -89,7 +88,7 @@ class CategorySystemTest extends TestCase
         $category = Category::create([
             'name' => 'Streaming HD',
             'slug' => 'streaming-hd',
-            'icon' => '🎬',
+            'icon' => 'movie',
             'seo_meta_title' => 'Meilleurs abonnements Streaming HD en Tunisie',
             'seo_meta_description' => 'Achetez vos comptes streaming pas cher en Tunisie.',
             'is_active' => true,
@@ -114,7 +113,7 @@ class CategorySystemTest extends TestCase
         $category = Category::create([
             'name' => 'Musique & Audio',
             'slug' => 'musique-audio',
-            'icon' => '🎧',
+            'icon' => 'headphones',
             'is_active' => true,
         ]);
 
@@ -122,7 +121,6 @@ class CategorySystemTest extends TestCase
 
         $response->assertSuccessful();
         $response->assertSee('Musique & Audio');
-        $response->assertSee('🎧');
     }
 
     public function test_sitemap_includes_categories(): void

@@ -71,62 +71,65 @@
 
     <!-- Categories Grid (2 cols mobile, 3 tablet, 4 desktop) -->
     <section class="w-full">
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
             @forelse($categories as $cat)
-                <div class="bg-white border border-gray-200/90 rounded-2xl overflow-hidden flex flex-col justify-between relative group transition-all duration-300 hover:shadow-md hover:border-emerald-500/40 h-full">
+                <div class="bg-white border border-gray-200/90 rounded-2xl overflow-hidden flex flex-col justify-between relative group transition-all duration-300 hover:shadow-lg hover:border-emerald-500/40 h-full">
                     
-                    <!-- Cover / Thumbnail Image -->
-                    <a href="{{ route('category.show', $cat->slug) }}" class="relative w-full aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden block">
+                    <!-- Cover / Thumbnail Image Container -->
+                    <a href="{{ route('category.show', $cat->slug) }}" class="relative w-full aspect-[16/10] bg-slate-100 flex items-center justify-center overflow-hidden block">
                         <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}"
                              loading="lazy"
-                             class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
 
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none"></div>
 
-                        <!-- Icon & Offer Count Badges -->
-                        <div class="absolute top-2 inset-x-2 flex items-center justify-between gap-1 pointer-events-none">
-                            <span class="bg-white/95 backdrop-blur-sm text-gray-900 text-[11px] sm:text-xs font-black px-2 py-0.5 sm:py-1 rounded-lg shadow-xs border border-gray-200/60 flex items-center gap-1">
-                                <span>{{ $cat->icon ?: '📁' }}</span>
+                        <!-- Top Badges: Category Icon & Offer Count -->
+                        <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
+                            <span class="w-8 h-8 rounded-xl bg-white/95 backdrop-blur-md text-emerald-600 shadow-sm border border-gray-200/80 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[18px]">category</span>
                             </span>
 
-                            <span class="bg-emerald-600 text-white text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
-                                {{ __('offers_count', ['count' => $cat->products_count]) }}
+                            <span class="bg-emerald-600/95 backdrop-blur-sm text-white text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[12px]">inventory_2</span>
+                                <span>{{ __('offers_count', ['count' => $cat->products_count]) }}</span>
                             </span>
-                        </div>
-
-                        <!-- Category Name Overlay on Image for fast visual scan -->
-                        <div class="absolute bottom-2 inset-x-2.5">
-                            <h2 class="font-extrabold text-white text-xs sm:text-sm md:text-base leading-snug drop-shadow-md truncate">
-                                {{ $cat->name }}
-                            </h2>
                         </div>
                     </a>
 
-                    <!-- Details & Child Subcategories -->
-                    <div class="p-2.5 sm:p-4 flex flex-col flex-1 justify-between gap-2.5">
+                    <!-- Details & Content in Card Body -->
+                    <div class="p-3.5 sm:p-5 flex flex-col flex-1 justify-between gap-3">
                         <div class="space-y-2">
+                            <!-- Category Title -->
+                            <h2 class="font-extrabold text-gray-900 text-sm sm:text-base leading-tight group-hover:text-emerald-600 transition truncate">
+                                <a href="{{ route('category.show', $cat->slug) }}">
+                                    {{ $cat->name }}
+                                </a>
+                            </h2>
+
+                            <!-- Description Snippet -->
                             @if(!empty($cat->description))
                                 <p class="text-[11px] sm:text-xs text-gray-500 line-clamp-2 leading-relaxed">
                                     {{ $cat->description }}
                                 </p>
                             @endif
 
-                            <!-- Subcategories Chips (if any) -->
+                            <!-- Subcategories Chips -->
                             @if($cat->children->isNotEmpty())
-                                <div class="pt-1">
+                                <div class="pt-1.5">
                                     <span class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-gray-400 block mb-1">
                                         {{ __('subcategories') }} :
                                     </span>
-                                    <div class="flex flex-wrap gap-1">
-                                        @foreach($cat->children->take(4) as $child)
+                                    <div class="flex flex-wrap gap-1.5">
+                                        @foreach($cat->children->take(3) as $child)
                                             <a href="{{ route('category.show', $cat->slug) }}?sub={{ $child->slug }}"
-                                               class="text-[10px] sm:text-[11px] font-semibold bg-gray-100 hover:bg-emerald-50 hover:text-emerald-700 text-gray-700 px-2 py-0.5 rounded-md transition border border-gray-200/60 truncate max-w-full">
-                                                <span>{{ $child->icon ?: '↳' }}</span> {{ $child->name }}
+                                               class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold bg-gray-50 hover:bg-emerald-50 hover:text-emerald-700 text-gray-700 px-2 py-0.5 rounded-md transition border border-gray-200/60 truncate max-w-full">
+                                                <span class="material-symbols-outlined text-[11px] text-emerald-500">subdirectory_arrow_right</span>
+                                                <span class="truncate">{{ $child->name }}</span>
                                             </a>
                                         @endforeach
-                                        @if($cat->children->count() > 4)
-                                            <span class="text-[9px] text-gray-400 self-center font-bold">
-                                                +{{ $cat->children->count() - 4 }}
+                                        @if($cat->children->count() > 3)
+                                            <span class="text-[9px] text-gray-400 self-center font-bold px-1">
+                                                +{{ $cat->children->count() - 3 }}
                                             </span>
                                         @endif
                                     </div>
@@ -135,11 +138,11 @@
                         </div>
 
                         <!-- Action Button -->
-                        <div class="pt-2 border-t border-gray-100">
+                        <div class="pt-3 border-t border-gray-100 mt-auto">
                             <a href="{{ route('category.show', $cat->slug) }}"
-                               class="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-2 px-2 font-bold text-xs flex justify-center items-center gap-1.5 transition active:scale-95 shadow-xs group-hover:shadow-md">
+                               class="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-2.5 px-3 font-bold text-xs sm:text-sm flex justify-center items-center gap-2 transition active:scale-98 shadow-xs group-hover:shadow-md">
                                 <span>{{ __('discover_offers') }}</span>
-                                <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                                <span class="material-symbols-outlined text-[16px] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
                             </a>
                         </div>
                     </div>

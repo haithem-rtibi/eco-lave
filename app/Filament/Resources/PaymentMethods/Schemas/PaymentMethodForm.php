@@ -30,7 +30,7 @@ class PaymentMethodForm
 
                             TextInput::make('badge')
                                 ->label('Badge visuel (Optionnel)')
-                                ->placeholder('Ex: Recommandé 🔥'),
+                                ->placeholder('Ex: Recommandé'),
                         ]),
 
                         TextInput::make('subtitle')
