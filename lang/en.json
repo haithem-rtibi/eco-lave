@@ -86,5 +86,6 @@
   "cod_title": "Cash on Delivery",
   "cod_instruction": "Your order is confirmed! The courier will call you before delivery. Please prepare the exact cash amount.",
   "cod_amount_to_prepare": "Amount to prepare for the courier:",
-  "order_confirmed": "Order Confirmed"
+  "order_confirmed": "Order Confirmed",
+  "all_rights_reserved": "All rights reserved"
 }

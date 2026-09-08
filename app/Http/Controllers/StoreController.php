@@ -30,13 +30,13 @@ class StoreController extends Controller
         $products = $query->orderBy('is_featured', 'desc')->latest()->get();
         $faqs = Faq::whereNull('product_id')->where('is_active', true)->orderBy('sort_order')->get();
 
-        $storeName = StoreSetting::get('store_name', 'TN Store');
+        $storeName = StoreSetting::get('store_name', 'Spons Store');
         $storeTagline = StoreSetting::get('store_tagline', 'Le N°1 des abonnements et produits high-tech en Tunisie');
-        $primaryColor = StoreSetting::get('primary_color', '#059669');
+        $primaryColor = StoreSetting::get('primary_color', '#10b981');
         $whatsapp = StoreSetting::get('whatsapp_number', '21629888999');
         $announcement = StoreSetting::get('announcement_bar', '🔥 Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !');
 
-        $seoTitle = StoreSetting::get('seo_meta_title', 'TN Store - Boutique Abonnements & High-Tech en Tunisie');
+        $seoTitle = StoreSetting::get('seo_meta_title', 'Spons Store - Boutique Abonnements & High-Tech en Tunisie');
         $seoDesc = StoreSetting::get('seo_meta_description', 'Achetez vos comptes Netflix 4K, abonnements Spotify et produits high-tech par D17 ou à la livraison partout en Tunisie.');
         $seoKeywords = StoreSetting::get('seo_keywords', 'netflix tunisie, spotify premium d17, abonnement iptv tunisie, g2g tunisie, d17 tunisie');
         $pixelId = StoreSetting::get('facebook_pixel_id', '');
@@ -78,8 +78,8 @@ class StoreController extends Controller
         })->where('is_active', true)->orderBy('sort_order')->get();
 
         $shippingFee = (float) StoreSetting::get('shipping_fee', '7.00');
-        $storeName = StoreSetting::get('store_name', 'TN Store');
-        $primaryColor = StoreSetting::get('primary_color', '#059669');
+        $storeName = StoreSetting::get('store_name', 'Spons Store');
+        $primaryColor = StoreSetting::get('primary_color', '#10b981');
         $whatsapp = StoreSetting::get('whatsapp_number', '21629888999');
         $announcement = StoreSetting::get('announcement_bar');
         $pixelId = StoreSetting::get('facebook_pixel_id', '');
@@ -201,11 +201,13 @@ class StoreController extends Controller
             $paymentMethod = PaymentMethod::where('code', $order->payment_method)->first();
         }
 
-        $storeName = StoreSetting::get('store_name', 'TN Store');
-        $primaryColor = StoreSetting::get('primary_color', '#059669');
+        $storeName = StoreSetting::get('store_name', 'Spons Store');
+        $primaryColor = StoreSetting::get('primary_color', '#10b981');
         $whatsapp = StoreSetting::get('whatsapp_number', '21629888999');
+        $announcement = StoreSetting::get('announcement_bar');
+        $pixelId = StoreSetting::get('facebook_pixel_id', '');
 
-        return view('store.track', compact('order', 'trackingCode', 'paymentMethod', 'storeName', 'primaryColor', 'whatsapp'));
+        return view('store.track', compact('order', 'trackingCode', 'paymentMethod', 'storeName', 'primaryColor', 'whatsapp', 'announcement', 'pixelId'));
     }
 
     /**
