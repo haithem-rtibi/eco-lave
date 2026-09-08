@@ -12,53 +12,564 @@
     @endphp
 
     <style>
-        .su-wrap svg {
+        /* Scoped System Updates Theme - 100% independent of external Tailwind utilities */
+        .su-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            width: 100%;
             max-width: 100%;
+            overflow-x: hidden;
         }
-        .su-wrap .fi-icon svg {
+
+        /* SVG Icon sizing overrides */
+        .su-container svg {
             width: 100% !important;
             height: 100% !important;
-            max-width: 100% !important;
-            max-height: 100% !important;
             display: block;
         }
-        .su-ic-sm {
-            width: 16px !important;
-            height: 16px !important;
-            min-width: 16px !important;
-            min-height: 16px !important;
-            max-width: 16px !important;
-            max-height: 16px !important;
-            display: inline-block !important;
-            vertical-align: middle;
+        .su-icon-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
-        .su-ic-md {
-            width: 20px !important;
-            height: 20px !important;
-            min-width: 20px !important;
-            min-height: 20px !important;
-            max-width: 20px !important;
-            max-height: 20px !important;
-            display: inline-block !important;
-            vertical-align: middle;
+        .su-icon-box svg {
+            width: 1.25rem !important;
+            height: 1.25rem !important;
+        }
+        .su-badge-icon svg {
+            width: 0.875rem !important;
+            height: 0.875rem !important;
+        }
+
+        /* 1. Hero Card */
+        .su-hero {
+            background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #064e3b 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            color: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 0.875rem;
+        }
+        @media (min-width: 640px) {
+            .su-hero {
+                padding: 1.5rem;
+            }
+        }
+
+        .su-hero-pills {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .su-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: 0.02em;
+        }
+        .su-pill-emerald {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .su-pill-blue {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+        }
+        .su-pill-gray {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .su-pill-gray:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
         }
         .su-pulse-dot {
             display: inline-block;
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             background-color: #10b981;
             box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-            animation: su-pulse-key 2s infinite;
+            animation: su-pulse 2s infinite;
         }
-        @keyframes su-pulse-key {
+        @keyframes su-pulse {
             0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
             70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
             100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
         }
+
+        .su-hero-title {
+            font-size: 1.125rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.3;
+            margin: 0;
+        }
+        @media (min-width: 640px) {
+            .su-hero-title {
+                font-size: 1.375rem;
+            }
+        }
+        .su-hero-desc {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            line-height: 1.5;
+            margin: 0;
+            max-width: 48rem;
+        }
+        .su-code-tag {
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.375rem;
+            background: rgba(255, 255, 255, 0.12);
+            color: #34d399;
+            font-family: ui-monospace, monospace;
+            font-size: 0.6875rem;
+        }
+
+        /* 2. Stat Cards Grid */
+        .su-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        @media (min-width: 480px) {
+            .su-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (min-width: 1024px) {
+            .su-stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .su-stat-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.875rem;
+            padding: 0.875rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .dark .su-stat-card {
+            background: #111827;
+            border-color: #1f2937;
+        }
+        .su-stat-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.625rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .su-icon-emerald { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .dark .su-icon-emerald { background: rgba(5, 150, 105, 0.15); color: #34d399; border-color: rgba(5, 150, 105, 0.3); }
+
+        .su-icon-blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        .dark .su-icon-blue { background: rgba(37, 99, 235, 0.15); color: #60a5fa; border-color: rgba(37, 99, 235, 0.3); }
+
+        .su-icon-amber { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+        .dark .su-icon-amber { background: rgba(217, 119, 6, 0.15); color: #fbbf24; border-color: rgba(217, 119, 6, 0.3); }
+
+        .su-icon-purple { background: #faf5ff; color: #7c3aed; border: 1px solid #e9d5ff; }
+        .dark .su-icon-purple { background: rgba(124, 58, 237, 0.15); color: #c084fc; border-color: rgba(124, 58, 237, 0.3); }
+
+        .su-stat-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.125rem;
+            min-width: 0;
+            flex: 1;
+        }
+        .su-stat-label {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+        }
+        .dark .su-stat-label { color: #94a3b8; }
+
+        .su-stat-val {
+            font-size: 0.9375rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .dark .su-stat-val { color: #f8fafc; }
+
+        .su-stat-sub {
+            font-size: 0.6875rem;
+            font-weight: 500;
+            color: #94a3b8;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .dark .su-stat-sub { color: #64748b; }
+
+        /* 3. Changelog Card */
+        .su-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .dark .su-card {
+            background: #111827;
+            border-color: #1f2937;
+        }
+
+        .su-controls-bar {
+            padding: 0.875rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        @media (min-width: 768px) {
+            .su-controls-bar {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 1rem 1.25rem;
+            }
+        }
+        .dark .su-controls-bar {
+            background: rgba(17, 24, 39, 0.6);
+            border-color: #1f2937;
+        }
+
+        .su-filter-pills {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+            -webkit-overflow-scrolling: touch;
+        }
+        @media (min-width: 768px) {
+            .su-filter-pills {
+                padding-bottom: 0;
+            }
+        }
+
+        .su-filter-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .dark .su-filter-btn {
+            background: #1e293b;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+        .su-filter-btn:hover {
+            border-color: #10b981;
+            color: #059669;
+        }
+        .su-filter-btn.active-all {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+        .dark .su-filter-btn.active-all {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #ffffff;
+        }
+        .su-filter-btn.active-feat {
+            background: #059669;
+            color: #ffffff;
+            border-color: #059669;
+        }
+        .su-filter-btn.active-fix {
+            background: #d97706;
+            color: #ffffff;
+            border-color: #d97706;
+        }
+        .su-filter-btn.active-security {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+        .su-filter-btn.active-chore {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+        }
+        .su-pill-count {
+            font-size: 0.625rem;
+            padding: 0.125rem 0.375rem;
+            border-radius: 9999px;
+            background: rgba(0, 0, 0, 0.08);
+            font-weight: 700;
+        }
+        .active-all .su-pill-count,
+        .active-feat .su-pill-count,
+        .active-fix .su-pill-count,
+        .active-security .su-pill-count,
+        .active-chore .su-pill-count {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        .su-search-box {
+            position: relative;
+            width: 100%;
+        }
+        @media (min-width: 768px) {
+            .su-search-box {
+                max-width: 18rem;
+            }
+        }
+        .su-search-input {
+            width: 100%;
+            padding: 0.4375rem 2rem 0.4375rem 0.75rem;
+            font-size: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .dark .su-search-input {
+            background: #1e293b;
+            border-color: #334155;
+            color: #f8fafc;
+        }
+        .su-search-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+        .su-search-clear {
+            position: absolute;
+            right: 0.625rem;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 0.75rem;
+            padding: 0;
+            line-height: 1;
+        }
+
+        /* 4. Timeline Feed */
+        .su-feed {
+            padding: 0.875rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        @media (min-width: 640px) {
+            .su-feed {
+                padding: 1.25rem;
+                gap: 0.875rem;
+            }
+        }
+
+        .su-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.875rem 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            transition: all 0.15s ease;
+        }
+        .dark .su-item {
+            background: rgba(30, 41, 59, 0.4);
+            border-color: #1f2937;
+        }
+        .su-item:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .dark .su-item:hover {
+            border-color: #334155;
+            background: rgba(30, 41, 59, 0.7);
+        }
+
+        .su-item-icon {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 0.125rem;
+        }
+        .su-item-icon svg {
+            width: 1rem !important;
+            height: 1rem !important;
+        }
+
+        .su-item-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .su-item-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .su-item-tags {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .su-badge-tag {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.375rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            line-height: 1.2;
+        }
+        .su-badge-feat { background: #dcfce7; color: #15803d; }
+        .dark .su-badge-feat { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
+
+        .su-badge-fix { background: #fef3c7; color: #b45309; }
+        .dark .su-badge-fix { background: rgba(217, 119, 6, 0.2); color: #fbbf24; }
+
+        .su-badge-security { background: #fee2e2; color: #b91c1c; }
+        .dark .su-badge-security { background: rgba(220, 38, 38, 0.2); color: #f87171; }
+
+        .su-badge-chore { background: #e0e7ff; color: #4338ca; }
+        .dark .su-badge-chore { background: rgba(79, 70, 229, 0.2); color: #818cf8; }
+
+        .su-badge-other { background: #f1f5f9; color: #475569; }
+        .dark .su-badge-other { background: #334155; color: #94a3b8; }
+
+        .su-hash-link {
+            font-family: ui-monospace, monospace;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            color: #475569;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.375rem;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.125rem;
+        }
+        .dark .su-hash-link {
+            background: #1e293b;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+        .su-hash-link:hover {
+            border-color: #10b981;
+            color: #059669;
+        }
+
+        .su-author {
+            font-size: 0.6875rem;
+            color: #64748b;
+        }
+        .dark .su-author { color: #94a3b8; }
+
+        .su-date-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.6875rem;
+            color: #64748b;
+        }
+        .dark .su-date-box { color: #94a3b8; }
+
+        .su-deployed-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.625rem;
+            font-weight: 700;
+            color: #15803d;
+            background: #dcfce7;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+        }
+        .dark .su-deployed-badge {
+            background: rgba(22, 163, 74, 0.2);
+            color: #4ade80;
+        }
+
+        .su-subject {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1.4;
+            margin: 0;
+            word-break: break-word;
+        }
+        .dark .su-subject { color: #f1f5f9; }
+
+        .su-empty {
+            padding: 3rem 1rem;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.8125rem;
+        }
     </style>
 
-    <div class="su-wrap space-y-6" x-data="{
+    <div class="su-container" x-data="{
         selectedType: 'all',
         searchQuery: '',
         matches(type, subject, hash, author) {
@@ -72,265 +583,228 @@
         }
     }">
 
-        <!-- 1. Hero Header Card -->
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-gray-900 to-emerald-950 p-6 text-white shadow-md border border-slate-800">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div class="space-y-3">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            {{ $info['version'] ?? ('v' . config('app.version', '1.4.0')) }}
-                        </span>
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">
-                            <span class="su-pulse-dot"></span>
-                            <span>Production Stable</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/20">
-                            <x-filament::icon icon="heroicon-m-bolt" class="w-3.5 h-3.5" />
-                            <span>CI/CD Webhook Actif</span>
-                        </span>
-                    </div>
+        <!-- 1. Hero Card: Live Pipeline Status -->
+        <div class="su-hero">
+            <div class="su-hero-pills">
+                <span class="su-pill su-pill-emerald">
+                    <span class="su-pulse-dot"></span>
+                    <span>Production Stable {{ $info['version'] ?? ('v' . config('app.version', '1.7.2')) }}</span>
+                </span>
+                <span class="su-pill su-pill-blue">
+                    <span class="su-badge-icon">
+                        <x-filament::icon icon="heroicon-m-bolt" />
+                    </span>
+                    <span>CI/CD Webhook Actif (~0.8s)</span>
+                </span>
+                <a href="https://github.com/haithem-rtibi/eco-lave/commit/{{ $info['current_commit'] ?? 'master' }}" target="_blank" class="su-pill su-pill-gray">
+                    <span>#{{ $info['current_commit'] ?? 'master' }}</span>
+                    <span>↗</span>
+                </a>
+            </div>
 
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                            Journal des Déploiements & Mises à Jour
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
-                            Déploiement continu vers le serveur cPanel en ~0.8s dès chaque push sur la branche <code class="px-1 py-0.5 rounded bg-white/10 text-emerald-300 font-mono text-xs">{{ $info['branch'] ?? 'master' }}</code>.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Action Hub Buttons -->
-                <div class="flex flex-wrap items-center gap-3 shrink-0">
-                    <a href="https://github.com/haithem-rtibi/eco-lave/commit/{{ $info['current_commit'] ?? 'master' }}" target="_blank"
-                       class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-white transition border border-white/10">
-                        <span class="font-mono text-emerald-400 font-bold">#{{ $info['current_commit'] ?? 'master' }}</span>
-                        <span>Voir sur GitHub ↗</span>
-                    </a>
-
-                    <x-filament::button wire:click="downloadMarkdownReport" color="success" icon="heroicon-m-arrow-down-tray">
-                        Télécharger Rapport (.md)
-                    </x-filament::button>
-                </div>
+            <div>
+                <h2 class="su-hero-title">
+                    Journal des Déploiements & Mises à Jour
+                </h2>
+                <p class="su-hero-desc">
+                    Déploiement continu vers le serveur cPanel en ~0.8s dès chaque push sur la branche <span class="su-code-tag">{{ $info['branch'] ?? 'master' }}</span>.
+                </p>
             </div>
         </div>
 
-        <!-- 2. Metric Stat Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Stat 1: Version -->
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4 shadow-sm flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-100 dark:border-emerald-900/40">
-                    <x-filament::icon icon="heroicon-o-tag" class="su-ic-md" />
+        <!-- 2. Metric Stat Cards Grid -->
+        <div class="su-stats-grid">
+            <!-- Stat 1: Version Release -->
+            <div class="su-stat-card">
+                <div class="su-stat-icon su-icon-emerald">
+                    <x-filament::icon icon="heroicon-o-tag" />
                 </div>
-                <div class="min-w-0 flex-1">
-                    <span class="text-[11px] text-gray-500 dark:text-gray-400 font-semibold uppercase tracking-wider block">Version Release</span>
-                    <span class="text-base font-bold text-gray-900 dark:text-white font-mono block truncate">{{ $info['version'] ?? ('v' . config('app.version', '1.3.4')) }}</span>
-                    <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Semantic Release</span>
+                <div class="su-stat-info">
+                    <span class="su-stat-label">Version Release</span>
+                    <span class="su-stat-val">{{ $info['version'] ?? ('v' . config('app.version', '1.7.2')) }}</span>
+                    <span class="su-stat-sub">Semantic Versioning</span>
                 </div>
             </div>
 
-            <!-- Stat 2: CI/CD -->
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4 shadow-sm flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/40">
-                    <x-filament::icon icon="heroicon-o-bolt" class="su-ic-md" />
+            <!-- Stat 2: Pipeline CI/CD -->
+            <div class="su-stat-card">
+                <div class="su-stat-icon su-icon-blue">
+                    <x-filament::icon icon="heroicon-o-bolt" />
                 </div>
-                <div class="min-w-0 flex-1">
-                    <span class="text-[11px] text-gray-500 dark:text-gray-400 font-semibold uppercase tracking-wider block">Pipeline CI/CD</span>
-                    <span class="text-xs font-bold text-gray-900 dark:text-white block truncate">{{ $info['auto_deploy'] ?? 'Auto-Sync cPanel (~0.8s)' }}</span>
-                    <span class="text-[10px] text-blue-600 dark:text-blue-400 font-medium">Branche {{ $info['branch'] ?? 'master' }}</span>
+                <div class="su-stat-info">
+                    <span class="su-stat-label">Pipeline CI/CD</span>
+                    <span class="su-stat-val">Auto-Sync (~0.8s)</span>
+                    <span class="su-stat-sub">Branche {{ $info['branch'] ?? 'master' }}</span>
                 </div>
             </div>
 
             <!-- Stat 3: Environment -->
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4 shadow-sm flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-100 dark:border-amber-900/40">
-                    <x-filament::icon icon="heroicon-o-server-stack" class="su-ic-md" />
+            <div class="su-stat-card">
+                <div class="su-stat-icon su-icon-amber">
+                    <x-filament::icon icon="heroicon-o-server-stack" />
                 </div>
-                <div class="min-w-0 flex-1">
-                    <span class="text-[11px] text-gray-500 dark:text-gray-400 font-semibold uppercase tracking-wider block">Environnement</span>
-                    <span class="text-xs font-bold text-gray-900 dark:text-white block truncate">PHP {{ explode('-', $info['php_version'] ?? PHP_VERSION)[0] }} • Laravel {{ app()->version() }}</span>
-                    <span class="text-[10px] text-amber-600 dark:text-amber-400 font-medium">Fuseau {{ config('app.timezone', 'Africa/Tunis') }}</span>
+                <div class="su-stat-info">
+                    <span class="su-stat-label">Environnement</span>
+                    <span class="su-stat-val">PHP {{ explode('-', $info['php_version'] ?? PHP_VERSION)[0] }}</span>
+                    <span class="su-stat-sub">Laravel {{ app()->version() }} • Tunis</span>
                 </div>
             </div>
 
             <!-- Stat 4: Commits -->
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4 shadow-sm flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 border border-purple-100 dark:border-purple-900/40">
-                    <x-filament::icon icon="heroicon-o-clock" class="su-ic-md" />
+            <div class="su-stat-card">
+                <div class="su-stat-icon su-icon-purple">
+                    <x-filament::icon icon="heroicon-o-clock" />
                 </div>
-                <div class="min-w-0 flex-1">
-                    <span class="text-[11px] text-gray-500 dark:text-gray-400 font-semibold uppercase tracking-wider block">Historique Commits</span>
-                    <span class="text-base font-bold text-gray-900 dark:text-white block">{{ $counts['total'] }} Déployés</span>
-                    <span class="text-[10px] text-gray-500 font-medium block truncate">
-                        <strong class="text-emerald-600">{{ $counts['feat'] }}</strong> feats • <strong class="text-amber-600">{{ $counts['fix'] }}</strong> fixes
-                    </span>
+                <div class="su-stat-info">
+                    <span class="su-stat-label">Historique Commits</span>
+                    <span class="su-stat-val">{{ $counts['total'] }} Déployés</span>
+                    <span class="su-stat-sub">{{ $counts['feat'] }} feats • {{ $counts['fix'] }} fixes</span>
                 </div>
             </div>
         </div>
 
-        <!-- 3. Export Callout Section -->
-        <div class="bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0 font-mono shadow-xs">
-                    .md
-                </div>
-                <div>
-                    <h4 class="text-xs sm:text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                        <span>Exporter le Rapport Complet en Markdown (.md)</span>
-                    </h4>
-                    <p class="text-[11px] text-gray-600 dark:text-gray-400 mt-0.5">
-                        Générez un rapport détaillé prêt pour vos documentations d'équipe ou vos GitHub Releases.
-                    </p>
-                </div>
-            </div>
-
-            <x-filament::button wire:click="downloadMarkdownReport" color="primary" size="sm" icon="heroicon-m-arrow-down-tray">
-                Télécharger le Fichier .md
-            </x-filament::button>
-        </div>
-
-        <!-- 4. Interactive Changelog Timeline -->
-        <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm overflow-hidden">
-            
+        <!-- 3. Changelog Card -->
+        <div class="su-card">
             <!-- Controls Bar: Filter Chips & Search -->
-            <div class="p-4 border-b border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/40 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-                
-                <!-- Category Filter Pills -->
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+            <div class="su-controls-bar">
+                <!-- Filter Pills -->
+                <div class="su-filter-pills">
                     <button type="button"
                             @click="selectedType = 'all'"
-                            :class="selectedType === 'all' ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 font-bold' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'"
-                            class="px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
+                            :class="selectedType === 'all' ? 'active-all' : ''"
+                            class="su-filter-btn">
                         <span>Tous</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/20">{{ $counts['total'] }}</span>
+                        <span class="su-pill-count">{{ $counts['total'] }}</span>
                     </button>
 
                     <button type="button"
                             @click="selectedType = 'feat'"
-                            :class="selectedType === 'feat' ? 'bg-emerald-600 text-white font-bold' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-emerald-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'"
-                            class="px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
-                        <x-filament::icon icon="heroicon-m-sparkles" class="w-3.5 h-3.5" />
-                        <span>Fonctionnalités</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/20">{{ $counts['feat'] }}</span>
+                            :class="selectedType === 'feat' ? 'active-feat' : ''"
+                            class="su-filter-btn">
+                        <span class="su-badge-icon"><x-filament::icon icon="heroicon-m-sparkles" /></span>
+                        <span>Feats</span>
+                        <span class="su-pill-count">{{ $counts['feat'] }}</span>
                     </button>
 
                     <button type="button"
                             @click="selectedType = 'fix'"
-                            :class="selectedType === 'fix' ? 'bg-amber-600 text-white font-bold' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'"
-                            class="px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
-                        <x-filament::icon icon="heroicon-m-wrench" class="w-3.5 h-3.5" />
-                        <span>Correctifs</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/20">{{ $counts['fix'] }}</span>
+                            :class="selectedType === 'fix' ? 'active-fix' : ''"
+                            class="su-filter-btn">
+                        <span class="su-badge-icon"><x-filament::icon icon="heroicon-m-wrench" /></span>
+                        <span>Fixes</span>
+                        <span class="su-pill-count">{{ $counts['fix'] }}</span>
                     </button>
 
                     <button type="button"
                             @click="selectedType = 'security'"
-                            :class="selectedType === 'security' ? 'bg-red-600 text-white font-bold' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'"
-                            class="px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
-                        <x-filament::icon icon="heroicon-m-shield-check" class="w-3.5 h-3.5" />
+                            :class="selectedType === 'security' ? 'active-security' : ''"
+                            class="su-filter-btn">
+                        <span class="su-badge-icon"><x-filament::icon icon="heroicon-m-shield-check" /></span>
                         <span>Sécurité</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/20">{{ $counts['security'] }}</span>
+                        <span class="su-pill-count">{{ $counts['security'] }}</span>
                     </button>
 
                     <button type="button"
                             @click="selectedType = 'chore'"
-                            :class="selectedType === 'chore' ? 'bg-indigo-600 text-white font-bold' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'"
-                            class="px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
-                        <x-filament::icon icon="heroicon-m-cog-6-tooth" class="w-3.5 h-3.5" />
-                        <span>Maintenance</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/20">{{ $counts['chore'] }}</span>
+                            :class="selectedType === 'chore' ? 'active-chore' : ''"
+                            class="su-filter-btn">
+                        <span class="su-badge-icon"><x-filament::icon icon="heroicon-m-cog-6-tooth" /></span>
+                        <span>Chore</span>
+                        <span class="su-pill-count">{{ $counts['chore'] }}</span>
                     </button>
                 </div>
 
                 <!-- Instant Search Input -->
-                <div class="relative min-w-[220px]">
+                <div class="su-search-box">
                     <input type="text"
                            x-model="searchQuery"
-                           placeholder="Filtrer par mot-clé, #commit..."
-                           class="w-full px-3 py-1.5 text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition">
+                           placeholder="Rechercher #hash, mot-clé..."
+                           class="su-search-input">
                     <button type="button"
                             x-show="searchQuery"
                             @click="searchQuery = ''"
-                            class="absolute inset-y-0 right-2 flex items-center text-gray-400 hover:text-gray-600 text-xs">
+                            class="su-search-clear">
                         ✕
                     </button>
                 </div>
             </div>
 
-            <!-- Timeline Entries -->
-            <div class="p-4 sm:p-6 space-y-4">
-                @forelse($commits as $index => $commit)
+            <!-- Commit Timeline Feed -->
+            <div class="su-feed">
+                @forelse($commits as $commit)
                     @php
                         $type = $commit['type'] ?? 'other';
-                        $badgeColor = match($type) {
-                            'feat' => 'success',
-                            'fix' => 'warning',
-                            'security' => 'danger',
-                            'chore' => 'info',
-                            default => 'gray',
-                        };
                         $iconName = match($type) {
                             'feat' => 'heroicon-m-sparkles',
-                            'fix' => 'heroicon-m-wrench-screwdriver',
+                            'fix' => 'heroicon-m-wrench',
                             'security' => 'heroicon-m-shield-check',
                             'chore' => 'heroicon-m-cog-6-tooth',
                             default => 'heroicon-m-cube',
                         };
+                        $iconClass = match($type) {
+                            'feat' => 'su-icon-emerald',
+                            'fix' => 'su-icon-amber',
+                            'security' => 'su-icon-purple',
+                            'chore' => 'su-icon-blue',
+                            default => '',
+                        };
+                        $badgeClass = match($type) {
+                            'feat' => 'su-badge-feat',
+                            'fix' => 'su-badge-fix',
+                            'security' => 'su-badge-security',
+                            'chore' => 'su-badge-chore',
+                            default => 'su-badge-other',
+                        };
                     @endphp
                     <div x-show="matches('{{ $type }}', '{{ addslashes($commit['subject'] ?? '') }}', '{{ $commit['hash'] ?? '' }}', '{{ addslashes($commit['author'] ?? '') }}')"
-                         class="flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50/40 dark:bg-gray-800/30 hover:bg-gray-50 dark:hover:bg-gray-800/60 transition">
+                         class="su-item">
                         
-                        <!-- Mini Circle Node with strictly sized icon -->
-                        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5
-                            @if($type === 'feat') bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300
-                            @elseif($type === 'fix') bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300
-                            @elseif($type === 'security') bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300
-                            @elseif($type === 'chore') bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300
-                            @else bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 @endif">
-                            <x-filament::icon :icon="$iconName" class="su-ic-sm" />
+                        <!-- Mini Icon Node -->
+                        <div class="su-item-icon {{ $iconClass }}">
+                            <x-filament::icon :icon="$iconName" />
                         </div>
 
-                        <!-- Card Content -->
-                        <div class="flex-1 min-w-0 space-y-1.5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <x-filament::badge :color="$badgeColor" size="sm">
+                        <!-- Card Body -->
+                        <div class="su-item-content">
+                            <div class="su-item-header">
+                                <div class="su-item-tags">
+                                    <span class="su-badge-tag {{ $badgeClass }}">
                                         {{ $type }}
-                                    </x-filament::badge>
+                                    </span>
 
                                     <a href="https://github.com/haithem-rtibi/eco-lave/commit/{{ $commit['hash'] ?? 'master' }}" target="_blank"
-                                       class="font-mono text-xs font-bold text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-600 px-2 py-0.5 rounded transition inline-flex items-center gap-1">
+                                       class="su-hash-link">
                                         <span>#{{ $commit['hash'] ?? 'master' }}</span>
-                                        <span class="text-[10px] opacity-70">↗</span>
+                                        <span>↗</span>
                                     </a>
 
-                                    <span class="text-xs text-gray-400">par <strong class="text-gray-600 dark:text-gray-300 font-medium">{{ $commit['author'] ?? 'Admin' }}</strong></span>
+                                    <span class="su-author">par <strong>{{ $commit['author'] ?? 'Admin' }}</strong></span>
                                 </div>
 
-                                <!-- Date & Deployed Status -->
-                                <div class="flex items-center gap-2 text-xs text-gray-400">
-                                    <span class="text-[11px]">
+                                <div class="su-date-box">
+                                    <span>
                                         {{ rescue(fn() => \Carbon\Carbon::parse($commit['date'] ?? '')->format('d/m/Y à H:i'), $commit['date'] ?? '') }}
                                     </span>
-                                    <x-filament::badge color="success" size="sm" icon="heroicon-m-check">
-                                        Déployé
-                                    </x-filament::badge>
+                                    <span class="su-deployed-badge">
+                                        ✓ Déployé
+                                    </span>
                                 </div>
                             </div>
 
-                            <!-- Commit Subject -->
-                            <p class="text-xs sm:text-sm font-semibold text-gray-900 dark:text-white leading-relaxed">
+                            <!-- Subject Message -->
+                            <p class="su-subject">
                                 {{ $commit['subject'] ?? 'Mise à jour' }}
                             </p>
                         </div>
                     </div>
                 @empty
-                    <div class="p-8 text-center text-gray-500 text-xs">
+                    <div class="su-empty">
                         Aucun historique git trouvé.
                     </div>
                 @endforelse
             </div>
         </div>
+
     </div>
 </x-filament-panels::page>
 
