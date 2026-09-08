@@ -238,10 +238,18 @@
                     </div>
                 </div>
 
+                <!-- Categories Link (Desktop) -->
+                <a href="{{ route('categories.index') }}"
+                   title="{{ __('categories') }}"
+                   class="hidden sm:inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gray-700 hover:text-emerald-600 bg-gray-100 hover:bg-gray-200 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition {{ request()->routeIs('categories.*') || request()->routeIs('category.*') ? 'text-emerald-600 bg-emerald-50 font-black' : '' }}">
+                    <span class="material-symbols-outlined text-[16px]">category</span>
+                    <span>{{ __('categories') }}</span>
+                </a>
+
                 <!-- Track Order Button (Desktop) -->
                 <a href="{{ route('order.track') }}"
                    title="{{ __('track_order') }}"
-                   class="hidden sm:inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gray-700 hover:text-emerald-600 bg-gray-100 hover:bg-gray-200 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition">
+                   class="hidden sm:inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gray-700 hover:text-emerald-600 bg-gray-100 hover:bg-gray-200 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition {{ request()->routeIs('order.track') ? 'text-emerald-600 bg-emerald-50 font-black' : '' }}">
                     <span class="material-symbols-outlined text-[16px] text-gray-600">local_shipping</span>
                     <span>{{ __('track_order') }}</span>
                 </a>
@@ -300,23 +308,30 @@
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex items-center justify-around h-14 sm:h-16 px-1">
         <!-- Accueil -->
         <a href="{{ route('store.index') }}"
-           class="flex-1 flex flex-col items-center justify-center py-1 text-center transition {{ request()->routeIs('store.index') && !request('type') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
-            <span class="material-symbols-outlined text-[22px] leading-none">home</span>
-            <span class="text-[10px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_home') }}</span>
+           class="flex-1 flex flex-col items-center justify-center py-1 text-center transition {{ request()->routeIs('store.index') && !request('type') && !request('category') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
+            <span class="material-symbols-outlined text-[20px] leading-none">home</span>
+            <span class="text-[9px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_home') }}</span>
+        </a>
+
+        <!-- Catégories -->
+        <a href="{{ route('categories.index') }}"
+           class="flex-1 flex flex-col items-center justify-center py-1 text-center transition {{ request()->routeIs('categories.*') || request()->routeIs('category.*') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
+            <span class="material-symbols-outlined text-[20px] leading-none">category</span>
+            <span class="text-[9px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_categories') }}</span>
         </a>
 
         <!-- Catalogue -->
         <a href="{{ route('store.index') }}#catalog"
            class="flex-1 flex flex-col items-center justify-center py-1 text-center transition {{ request()->has('type') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
-            <span class="material-symbols-outlined text-[22px] leading-none">grid_view</span>
-            <span class="text-[10px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_catalog') }}</span>
+            <span class="material-symbols-outlined text-[20px] leading-none">grid_view</span>
+            <span class="text-[9px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_catalog') }}</span>
         </a>
 
         <!-- Suivi -->
         <a href="{{ route('order.track') }}"
            class="flex-1 flex flex-col items-center justify-center py-1 text-center transition {{ request()->routeIs('order.track') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
-            <span class="material-symbols-outlined text-[22px] leading-none">local_shipping</span>
-            <span class="text-[10px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_track') }}</span>
+            <span class="material-symbols-outlined text-[20px] leading-none">local_shipping</span>
+            <span class="text-[9px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_track') }}</span>
         </a>
 
         <!-- WhatsApp -->
@@ -324,8 +339,8 @@
             <a href="https://wa.me/{{ $whatsapp }}?text={{ urlencode('Bonjour, j\'ai une question sur vos offres.') }}"
                target="_blank"
                class="flex-1 flex flex-col items-center justify-center py-1 text-center transition text-gray-500 hover:text-emerald-600">
-                <span class="material-symbols-outlined text-[22px] leading-none">chat</span>
-                <span class="text-[10px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_whatsapp') }}</span>
+                <span class="material-symbols-outlined text-[20px] leading-none">chat</span>
+                <span class="text-[9px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_whatsapp') }}</span>
             </a>
         @endif
     </nav>

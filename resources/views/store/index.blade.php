@@ -70,9 +70,9 @@
     <section class="w-full" id="catalog">
         <div class="flex overflow-x-auto gap-2.5 py-1 hide-scrollbar snap-x scrollbar-none">
             <button type="button" @click="selectedFilter = 'all'"
-                    :class="selectedFilter === 'all' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:border-emerald-500 hover:text-emerald-600'"
+                    :class="selectedFilter === 'all' && !'{{ request('category') }}' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:border-emerald-500 hover:text-emerald-600'"
                     class="snap-start shrink-0 flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold transition shadow-xs">
-                <span>🔥</span> <span>{{ __('all') }} ({{ $products->count() }})</span>
+                <span>🔥</span> <span>{{ __('all') }}</span>
             </button>
 
             <button type="button" @click="selectedFilter = 'digital_subscription'"
@@ -86,6 +86,22 @@
                     class="snap-start shrink-0 flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold transition shadow-xs">
                 <span>📦</span> <span>{{ __('physical_products') }}</span>
             </button>
+
+            @foreach($categories as $cat)
+                <a href="{{ route('category.show', $cat->slug) }}"
+                   class="snap-start shrink-0 flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold transition shadow-xs {{ optional($selectedCategory)->id === $cat->id ? 'bg-emerald-600 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:border-emerald-500 hover:text-emerald-600' }}">
+                    <span>{{ $cat->icon ?: '🏷️' }}</span> <span>{{ $cat->name }}</span>
+                    @if($cat->products_count > 0)
+                        <span class="text-[10px] opacity-75 font-mono">({{ $cat->products_count }})</span>
+                    @endif
+                </a>
+            @endforeach
+
+            <a href="{{ route('categories.index') }}"
+               class="snap-start shrink-0 flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold bg-slate-900 text-white hover:bg-emerald-600 transition shadow-xs">
+                <span class="material-symbols-outlined text-[15px]">grid_view</span>
+                <span>{{ __('view_all_categories') }}</span>
+            </a>
         </div>
     </section>
 
@@ -134,11 +150,20 @@
                                 </a>
                             </h3>
 
-                            <!-- Star Rating Social Proof -->
-                            <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-amber-500 font-bold mt-1">
-                                <span class="material-symbols-outlined text-[14px] text-amber-400">star</span>
-                                <span class="text-gray-900 font-bold">4.9</span>
-                                <span class="text-gray-400 font-medium">(120+)</span>
+                            <!-- Star Rating Social Proof & Category Badge -->
+                            <div class="flex items-center justify-between gap-1 mt-1">
+                                <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-amber-500 font-bold">
+                                    <span class="material-symbols-outlined text-[14px] text-amber-400">star</span>
+                                    <span class="text-gray-900 font-bold">4.9</span>
+                                    <span class="text-gray-400 font-medium">(120+)</span>
+                                </div>
+
+                                @if($product->category)
+                                    <a href="{{ route('category.show', $product->category->slug) }}"
+                                       class="text-[9px] text-gray-500 hover:text-emerald-600 bg-gray-100 hover:bg-emerald-50 px-1.5 py-0.5 rounded font-semibold transition truncate max-w-[85px]">
+                                        {{ $product->category->icon ?: '🏷️' }} {{ $product->category->name }}
+                                    </a>
+                                @endif
                             </div>
                         </div>
 

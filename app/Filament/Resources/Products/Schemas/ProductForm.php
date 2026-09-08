@@ -45,6 +45,31 @@ class ProductForm
                                 ->default(1),
                         ]),
 
+                        Grid::make(2)->schema([
+                            Select::make('category_id')
+                                ->label('Catégorie Principale')
+                                ->options(fn () => \App\Models\Category::whereNull('parent_id')->pluck('name', 'id'))
+                                ->searchable()
+                                ->preload()
+                                ->live()
+                                ->afterStateUpdated(fn (callable $set) => $set('subcategory_id', null))
+                                ->nullable(),
+
+                            Select::make('subcategory_id')
+                                ->label('Sous-catégorie (Optionnelle)')
+                                ->options(function (callable $get) {
+                                    $categoryId = $get('category_id');
+                                    if (! $categoryId) {
+                                        return [];
+                                    }
+                                    return \App\Models\Category::where('parent_id', $categoryId)->pluck('name', 'id');
+                                })
+                                ->searchable()
+                                ->preload()
+                                ->disabled(fn (callable $get) => empty($get('category_id')))
+                                ->nullable(),
+                        ]),
+
                         TextInput::make('title')
                             ->label('Titre du Produit / Abonnement')
                             ->placeholder('Ex: Compte Netflix 4K UHD 1 Mois ou Montre Connectée Ultra')

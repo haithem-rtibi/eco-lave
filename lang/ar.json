@@ -94,5 +94,20 @@
   "nav_track": "التتبع",
   "nav_whatsapp": "واتساب",
   "buy_button": "اطلب الآن",
-  "order_already_closed": "تم تسليم هذا الطلب بالفعل أو إلغاؤه. لا يمكن رفع وصل جديد."
+  "order_already_closed": "تم تسليم هذا الطلب بالفعل أو إلغاؤه. لا يمكن رفع وصل جديد.",
+  "categories": "الأقسام والتصنيفات",
+  "all_categories": "جميع الأقسام",
+  "browse_categories_desc": "تصفح جميع الأقسام واختر أفضل العروض في تونس",
+  "view_all_categories": "مشاهدة جميع الأقسام",
+  "subcategories": "الأقسام الفرعية",
+  "offers_count": ":count عرض",
+  "filter_by_category": "تصفية حسب القسم",
+  "in_category": "في قسم",
+  "upload_receipt_card_title": "رفع وصل الدفع",
+  "upload_receipt_hint": "اسحب الصورة هنا أو اضغط للاختيار (JPG, PNG, WebP)",
+  "receipt_selected_ready": "تم اختيار الوصل وهو جاهز للإرسال!",
+  "change_image": "تغيير الصورة",
+  "uploading": "جاري التحميل...",
+  "nav_categories": "الأقسام",
+  "no_products_category": "لا توجد منتجات في هذا القسم حالياً."
 }

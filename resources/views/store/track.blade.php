@@ -247,21 +247,59 @@
                         </h3>
 
                         @if($order->payment_receipt_path)
-                            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 bg-slate-900 text-white p-3.5 sm:p-4 rounded-xl border border-slate-800 shadow-sm">
-                                <img src="{{ $order->payment_receipt_url }}" alt="Reçu de paiement"
-                                     class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg border border-slate-700 shadow-xs cursor-pointer hover:scale-105 transition"
-                                     onclick="window.open(this.src, '_blank')">
-                                <div class="text-xs space-y-1 text-center sm:text-left">
-                                    <span class="font-bold text-emerald-400 flex items-center justify-center sm:justify-start gap-1">
-                                        <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                            <div class="relative overflow-hidden flex flex-col sm:flex-row items-center gap-3 sm:gap-4 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950/40 text-white p-4 sm:p-5 rounded-2xl border border-emerald-500/40 shadow-lg group">
+                                <!-- Ambient glow effect -->
+                                <div class="absolute -right-8 -top-8 w-32 h-32 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition duration-700"></div>
+
+                                <div class="relative shrink-0">
+                                    <img src="{{ $order->payment_receipt_url }}" alt="Reçu de paiement"
+                                         class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-xl border-2 border-emerald-500/60 shadow-md cursor-pointer hover:scale-105 transition duration-300 ring-4 ring-emerald-500/20"
+                                         onclick="window.open(this.src, '_blank')">
+                                    <div class="absolute -bottom-1 -right-1 bg-emerald-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-md ring-2 ring-slate-900">
+                                        <span class="material-symbols-outlined text-[14px]">check</span>
+                                    </div>
+                                </div>
+                                <div class="text-xs space-y-1.5 text-center sm:text-left relative z-10">
+                                    <span class="font-black text-emerald-400 flex items-center justify-center sm:justify-start gap-1.5 text-sm">
+                                        <span class="material-symbols-outlined text-[18px]">verified</span>
                                         <span>{{ __('receipt_received') }}</span>
                                     </span>
-                                    <p class="text-slate-300 text-[11px] sm:text-xs leading-relaxed">{{ __('receipt_under_review') }}</p>
-                                    <span class="text-[10px] text-slate-400 block">{{ __('click_image_zoom') }}</span>
+                                    <p class="text-slate-300 text-[11px] sm:text-xs leading-relaxed max-w-md">{{ __('receipt_under_review') }}</p>
+                                    <button type="button" onclick="window.open('{{ $order->payment_receipt_url }}', '_blank')"
+                                            class="inline-flex items-center gap-1 text-[11px] text-emerald-300 hover:text-white font-bold transition pt-1">
+                                        <span class="material-symbols-outlined text-[14px]">zoom_in</span>
+                                        <span>{{ __('click_image_zoom') }}</span>
+                                    </button>
                                 </div>
                             </div>
                         @else
-                            <div class="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-gray-200 space-y-3">
+                            <div class="p-3.5 sm:p-5 bg-slate-50 rounded-2xl border border-gray-200 space-y-3.5"
+                                 x-data="{
+                                     imagePreview: null,
+                                     fileName: '',
+                                     fileSize: '',
+                                     isDragging: false,
+                                     isUploading: false,
+                                     handleFile(event) {
+                                         const file = event.target.files ? event.target.files[0] : null;
+                                         if (!file) return;
+                                         this.fileName = file.name;
+                                         this.fileSize = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+                                         const reader = new FileReader();
+                                         reader.onload = (e) => {
+                                             this.imagePreview = e.target.result;
+                                         };
+                                         reader.readAsDataURL(file);
+                                     },
+                                     clearFile() {
+                                         this.imagePreview = null;
+                                         this.fileName = '';
+                                         this.fileSize = '';
+                                         if (this.$refs.fileInput) {
+                                             this.$refs.fileInput.value = '';
+                                         }
+                                     }
+                                 }">
                                 <div class="flex items-start gap-2 text-xs text-gray-700">
                                     <span class="material-symbols-outlined text-amber-500 text-[18px] shrink-0 mt-0.5">info</span>
                                     <div>
@@ -289,22 +327,86 @@
                                     </div>
                                 @endif
 
-                                <form action="{{ route('order.receipt.upload', $order->tracking_code) }}" method="POST" enctype="multipart/form-data" class="space-y-3 pt-1">
+                                <form action="{{ route('order.receipt.upload', $order->tracking_code) }}"
+                                      method="POST"
+                                      enctype="multipart/form-data"
+                                      @submit="isUploading = true"
+                                      class="space-y-3 pt-1">
                                     @csrf
-                                    <label class="border-2 border-dashed border-gray-300 hover:border-emerald-500 hover:bg-emerald-50/20 rounded-xl p-4 text-center cursor-pointer transition block">
-                                        <span class="material-symbols-outlined text-gray-400 text-[28px] mb-1">cloud_upload</span>
-                                        <p class="font-bold text-xs text-gray-700">Uploader votre reçu de paiement</p>
-                                        <p class="text-[10px] text-gray-400">JPG, PNG ou WebP (Max 5MB)</p>
-                                        <input type="file" name="payment_receipt" required accept="image/*" class="hidden"
-                                               onchange="this.parentElement.querySelector('p').innerText = this.files[0]?.name || 'Fichier sélectionné'">
-                                    </label>
+
+                                    <!-- Interactive Upload Box with Live Preview & Keyframe Animation -->
+                                    <div class="relative">
+                                        <!-- Dropzone View when no image selected -->
+                                        <label x-show="!imagePreview"
+                                               class="border-2 border-dashed border-gray-300 hover:border-emerald-500 hover:bg-emerald-50/30 rounded-2xl p-5 text-center cursor-pointer transition-all duration-300 block group"
+                                               :class="{ 'border-emerald-500 bg-emerald-50/40 scale-[1.01]': isDragging }"
+                                               @dragover.prevent="isDragging = true"
+                                               @dragleave.prevent="isDragging = false"
+                                               @drop.prevent="isDragging = false; if ($event.dataTransfer.files.length) { $refs.fileInput.files = $event.dataTransfer.files; handleFile({ target: $refs.fileInput }); }">
+                                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center mb-2 group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition duration-300 shadow-xs">
+                                                <span class="material-symbols-outlined text-[26px]">cloud_upload</span>
+                                            </div>
+                                            <p class="font-extrabold text-xs sm:text-sm text-gray-800">{{ __('upload_receipt_card_title') }}</p>
+                                            <p class="text-[11px] text-gray-500 mt-0.5">{{ __('upload_receipt_hint') }}</p>
+                                            <input type="file"
+                                                   name="payment_receipt"
+                                                   x-ref="fileInput"
+                                                   required
+                                                   accept="image/*"
+                                                   class="hidden"
+                                                   @change="handleFile($event)">
+                                        </label>
+
+                                        <!-- Animated Live Preview Box when image selected -->
+                                        <div x-show="imagePreview"
+                                             x-cloak
+                                             class="relative overflow-hidden rounded-2xl p-3.5 sm:p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white border-2 border-emerald-500 shadow-xl transition-all duration-500 transform scale-100">
+                                            <!-- Shimmer background glow -->
+                                            <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none animate-pulse"></div>
+
+                                            <div class="flex items-center gap-3 sm:gap-4 relative z-10">
+                                                <!-- Animated Preview Image -->
+                                                <div class="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border border-emerald-400/50 shadow-md group">
+                                                    <img :src="imagePreview" alt="Aperçu reçu" class="w-full h-full object-cover transition duration-300 group-hover:scale-110">
+                                                    <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                                                        <span class="material-symbols-outlined text-white text-[20px]">visibility</span>
+                                                    </div>
+                                                </div>
+
+                                                <!-- File Information & Status -->
+                                                <div class="flex-1 min-w-0 space-y-1">
+                                                    <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-emerald-400/30">
+                                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                                        <span>{{ __('receipt_selected_ready') }}</span>
+                                                    </div>
+
+                                                    <p class="text-xs sm:text-sm font-bold text-white truncate" x-text="fileName"></p>
+                                                    <p class="text-[10px] text-slate-400 font-mono" x-text="fileSize"></p>
+
+                                                    <div class="pt-1">
+                                                        <button type="button"
+                                                                @click="clearFile()"
+                                                                class="inline-flex items-center gap-1 text-[11px] text-red-400 hover:text-red-300 font-bold transition">
+                                                            <span class="material-symbols-outlined text-[14px]">delete</span>
+                                                            <span>{{ __('change_image') }}</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
 
                                     <x-turnstile action="receipt-upload" />
 
                                     <button type="submit"
-                                            class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-1.5">
-                                        <span class="material-symbols-outlined text-[16px]">upload</span>
-                                        <span>{{ __('upload_receipt_btn') }}</span>
+                                            :disabled="isUploading"
+                                            class="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-xs transition-all duration-200 flex items-center justify-center gap-2 active:scale-95">
+                                        <span x-show="!isUploading" class="material-symbols-outlined text-[18px]">upload</span>
+                                        <svg x-show="isUploading" x-cloak class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                        <span x-text="isUploading ? '{{ __('uploading') }}' : '{{ __('upload_receipt_btn') }}'"></span>
                                     </button>
                                 </form>
                             </div>

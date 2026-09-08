@@ -95,5 +95,20 @@
   "nav_track": "Suivi",
   "nav_whatsapp": "WhatsApp",
   "buy_button": "Commander",
-  "order_already_closed": "Cette commande est déjà traitée ou annulée. Le téléversement de reçu n'est plus autorisé."
+  "order_already_closed": "Cette commande est déjà traitée ou annulée. Le téléversement de reçu n'est plus autorisé.",
+  "categories": "Catégories",
+  "all_categories": "Toutes les Catégories",
+  "browse_categories_desc": "Explorez nos catégories et trouvez les meilleures offres en Tunisie",
+  "view_all_categories": "Voir toutes les catégories",
+  "subcategories": "Sous-catégories",
+  "offers_count": ":count offre(s)",
+  "filter_by_category": "Filtrer par catégorie",
+  "in_category": "Dans la catégorie",
+  "upload_receipt_card_title": "Uploader votre reçu de paiement",
+  "upload_receipt_hint": "Glissez votre image ou cliquez pour sélectionner (JPG, PNG, WebP)",
+  "receipt_selected_ready": "Reçu prêt à l'envoi !",
+  "change_image": "Changer l'image",
+  "uploading": "Téléversement en cours...",
+  "nav_categories": "Catégories",
+  "no_products_category": "Aucun produit dans cette catégorie pour le moment."
 }

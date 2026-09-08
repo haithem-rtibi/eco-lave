@@ -32,11 +32,11 @@ class ProductsTable
                     ->description(fn (Product $record): string => $record->badge ? '🏷️ ' . $record->badge : '/p/' . $record->slug),
 
                 TextColumn::make('type')
-                    ->label('Catégorie')
+                    ->label('Type')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'digital_subscription' => '⚡ Digital / Abonnement',
-                        'physical' => '📦 Produit Physique',
+                        'digital_subscription' => '⚡ Digital',
+                        'physical' => '📦 Physique',
                         default => $state,
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -44,6 +44,13 @@ class ProductsTable
                         'physical' => 'gray',
                         default => 'secondary',
                     }),
+
+                TextColumn::make('category.name')
+                    ->label('Catégorie')
+                    ->badge()
+                    ->color('warning')
+                    ->placeholder('-')
+                    ->description(fn (Product $record): ?string => $record->subcategory?->name ? '↳ ' . $record->subcategory->name : null),
 
                 TextColumn::make('price')
                     ->label('Prix')
@@ -72,6 +79,10 @@ class ProductsTable
                     ->boolean(),
             ])
             ->filters([
+                SelectFilter::make('category_id')
+                    ->label('Filtrer par Catégorie')
+                    ->relationship('category', 'name'),
+
                 SelectFilter::make('type')
                     ->label('Type de produit')
                     ->options([

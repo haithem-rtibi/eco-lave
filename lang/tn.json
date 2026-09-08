@@ -94,5 +94,20 @@
   "nav_track": "التتبع",
   "nav_whatsapp": "واتساب",
   "buy_button": "اشري توّة",
-  "order_already_closed": "الكوموند هذي صايي تخدمت والا تلغات. ما عادش تنجم تهبط روسو جديد."
+  "order_already_closed": "الكوموند هذي صايي تخدمت والا تلغات. ما عادش تنجم تهبط روسو جديد.",
+  "categories": "الكاتيغوري",
+  "all_categories": "كل الكاتيغوريات",
+  "browse_categories_desc": "دور في الكاتيغوريات واختار اللي يعجبك بأرخص سوم في تونس",
+  "view_all_categories": "شوف الكاتيغوريات الكل",
+  "subcategories": "أقسام فرعية",
+  "offers_count": ":count عرض",
+  "filter_by_category": "فرز حسب الكاتيغوري",
+  "in_category": "في كاتيغوري",
+  "upload_receipt_card_title": "هبط تصويرة الروسو متاعك",
+  "upload_receipt_hint": "حط التصويرة لهنا والا كليكي باش تختار (JPG, PNG, WebP)",
+  "receipt_selected_ready": "الروسو تسجل ومحضر للبعثان!",
+  "change_image": "بدّل التصويرة",
+  "uploading": "قاعد يهبط في الروسو...",
+  "nav_categories": "الكاتيغوري",
+  "no_products_category": "ما ثماش سلعة متوفرة توّة في الكاتيغوري هذي."
 }

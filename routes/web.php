@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\Route;
 // Storefront Catalog
 Route::get('/', [StoreController::class, 'index'])->name('store.index');
 
+// Categories Pages (SEO-Friendly)
+Route::get('/categories', [StoreController::class, 'categories'])->name('categories.index');
+Route::get('/c/{slug}', [StoreController::class, 'category'])->name('category.show');
+
 // Single Product Landing Page (Facebook Ads)
 Route::get('/p/{slug}', [StoreController::class, 'product'])->name('product.show');
 Route::post('/p/{slug}/checkout', [StoreController::class, 'checkout'])

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\TunisiaGeography;
+use App\Models\Category;
 use App\Models\Faq;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -21,14 +22,34 @@ class StoreController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::where('is_active', true);
+        $query = Product::where('is_active', true)->with(['category', 'subcategory']);
 
         if ($request->has('type') && in_array($request->type, ['physical', 'digital_subscription'])) {
             $query->where('type', $request->type);
         }
 
+        $selectedCategory = null;
+        if ($request->filled('category')) {
+            $catParam = $request->category;
+            $selectedCategory = Category::where('slug', $catParam)->orWhere('id', $catParam)->first();
+            if ($selectedCategory) {
+                $categoryIds = $selectedCategory->children()->pluck('id')->push($selectedCategory->id);
+                $query->where(function ($q) use ($categoryIds) {
+                    $q->whereIn('category_id', $categoryIds)
+                      ->orWhereIn('subcategory_id', $categoryIds);
+                });
+            }
+        }
+
         $products = $query->orderBy('is_featured', 'desc')->latest()->get();
         $faqs = Faq::whereNull('product_id')->where('is_active', true)->orderBy('sort_order')->get();
+
+        $categories = Category::parents()
+            ->active()
+            ->ordered()
+            ->with(['children' => fn ($q) => $q->active()->ordered()])
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
+            ->get();
 
         $storeName = StoreSetting::get('store_name', 'Spons Store');
         $storeTagline = StoreSetting::get('store_tagline', 'Le N°1 des abonnements et produits high-tech en Tunisie');
@@ -43,6 +64,8 @@ class StoreController extends Controller
 
         return view('store.index', compact(
             'products',
+            'categories',
+            'selectedCategory',
             'faqs',
             'storeName',
             'storeTagline',
@@ -255,11 +278,136 @@ class StoreController extends Controller
     }
 
     /**
+     * Categories Overview Page
+     */
+    public function categories()
+    {
+        $categories = Category::parents()
+            ->active()
+            ->ordered()
+            ->with(['children' => fn ($q) => $q->active()->ordered()->withCount(['products' => fn ($p) => $p->where('is_active', true)])])
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
+            ->get();
+
+        $storeName = StoreSetting::get('store_name', 'Spons Store');
+        $storeTagline = StoreSetting::get('store_tagline', 'Le N°1 des abonnements et produits high-tech en Tunisie');
+        $primaryColor = StoreSetting::get('primary_color', '#10b981');
+        $whatsapp = StoreSetting::get('whatsapp_number', '21629888999');
+        $announcement = StoreSetting::get('announcement_bar', '🔥 Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !');
+
+        $seoTitle = __('all_categories') . ' - ' . ($storeName ?? 'Spons Store');
+        $seoDesc = __('browse_categories_desc') . ' - ' . ($storeTagline ?? '');
+        $seoKeywords = 'categories tunisie, netflix tunisie, gaming tunisie, high-tech tunisie';
+        $pixelId = StoreSetting::get('facebook_pixel_id', '');
+
+        return view('store.categories', compact(
+            'categories',
+            'storeName',
+            'storeTagline',
+            'primaryColor',
+            'whatsapp',
+            'announcement',
+            'seoTitle',
+            'seoDesc',
+            'seoKeywords',
+            'pixelId'
+        ));
+    }
+
+    /**
+     * Single Category Landing Page (SEO Optimized)
+     */
+    public function category(Request $request, string $slug)
+    {
+        $category = Category::where('slug', $slug)
+            ->where('is_active', true)
+            ->with(['children' => fn ($q) => $q->active()->ordered()->withCount(['products' => fn ($p) => $p->where('is_active', true)]), 'parent'])
+            ->firstOrFail();
+
+        $isParent = is_null($category->parent_id);
+        $parentCategory = $isParent ? $category : $category->parent;
+        $subcategories = $isParent ? $category->children : collect();
+
+        $selectedSubSlug = $request->query('sub');
+        $activeSubcategory = null;
+
+        if ($isParent) {
+            if (!empty($selectedSubSlug)) {
+                $activeSubcategory = $category->children->firstWhere('slug', $selectedSubSlug);
+            }
+
+            if ($activeSubcategory) {
+                $products = Product::where('is_active', true)
+                    ->where(function ($q) use ($activeSubcategory) {
+                        $q->where('subcategory_id', $activeSubcategory->id)
+                          ->orWhere('category_id', $activeSubcategory->id);
+                    })
+                    ->with(['category', 'subcategory'])
+                    ->orderBy('is_featured', 'desc')
+                    ->latest()
+                    ->get();
+            } else {
+                $categoryIds = $category->children->pluck('id')->push($category->id);
+                $products = Product::where('is_active', true)
+                    ->where(function ($q) use ($categoryIds) {
+                        $q->whereIn('category_id', $categoryIds)
+                          ->orWhereIn('subcategory_id', $categoryIds);
+                    })
+                    ->with(['category', 'subcategory'])
+                    ->orderBy('is_featured', 'desc')
+                    ->latest()
+                    ->get();
+            }
+        } else {
+            // It's a subcategory page directly
+            $activeSubcategory = $category;
+            $products = Product::where('is_active', true)
+                ->where(function ($q) use ($category) {
+                    $q->where('subcategory_id', $category->id)
+                      ->orWhere('category_id', $category->id);
+                })
+                ->with(['category', 'subcategory'])
+                ->orderBy('is_featured', 'desc')
+                ->latest()
+                ->get();
+        }
+
+        $storeName = StoreSetting::get('store_name', 'Spons Store');
+        $storeTagline = StoreSetting::get('store_tagline', 'Le N°1 des abonnements et produits high-tech en Tunisie');
+        $primaryColor = StoreSetting::get('primary_color', '#10b981');
+        $whatsapp = StoreSetting::get('whatsapp_number', '21629888999');
+        $announcement = StoreSetting::get('announcement_bar', '🔥 Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !');
+
+        $seoTitle = $category->seo_meta_title ?: ($category->name . ' - ' . ($storeName ?? 'Spons Store') . ' Tunisie');
+        $seoDesc = $category->seo_meta_description ?: ($category->description ?: ($category->name . ' aux meilleurs prix en Tunisie avec paiement D17, Sobflous et livraison rapide.'));
+        $seoKeywords = Str::lower($category->name) . ' tunisie, ' . Str::lower($category->name) . ' d17, boutique tunisie';
+        $pixelId = StoreSetting::get('facebook_pixel_id', '');
+
+        return view('store.category', compact(
+            'category',
+            'parentCategory',
+            'subcategories',
+            'activeSubcategory',
+            'products',
+            'storeName',
+            'storeTagline',
+            'primaryColor',
+            'whatsapp',
+            'announcement',
+            'seoTitle',
+            'seoDesc',
+            'seoKeywords',
+            'pixelId'
+        ));
+    }
+
+    /**
      * SEO Sitemap XML Generator
      */
     public function sitemap()
     {
         $products = Product::where('is_active', true)->get();
+        $categories = Category::where('is_active', true)->get();
         $baseUrl = url('/');
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
@@ -271,6 +419,23 @@ class StoreController extends Controller
         $xml .= '<changefreq>daily</changefreq>';
         $xml .= '<priority>1.0</priority>';
         $xml .= '</url>';
+
+        // Categories Overview
+        $xml .= '<url>';
+        $xml .= '<loc>' . route('categories.index') . '</loc>';
+        $xml .= '<changefreq>daily</changefreq>';
+        $xml .= '<priority>0.9</priority>';
+        $xml .= '</url>';
+
+        // Single Category Pages
+        foreach ($categories as $category) {
+            $xml .= '<url>';
+            $xml .= '<loc>' . route('category.show', $category->slug) . '</loc>';
+            $xml .= '<lastmod>' . $category->updated_at->toAtomString() . '</lastmod>';
+            $xml .= '<changefreq>weekly</changefreq>';
+            $xml .= '<priority>0.85</priority>';
+            $xml .= '</url>';
+        }
 
         // Products
         foreach ($products as $product) {

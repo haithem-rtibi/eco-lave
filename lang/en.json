@@ -94,5 +94,20 @@
   "nav_track": "Track",
   "nav_whatsapp": "WhatsApp",
   "buy_button": "Order Now",
-  "order_already_closed": "This order is already completed or cancelled. Uploading a new receipt is not permitted."
+  "order_already_closed": "This order is already completed or cancelled. Uploading a new receipt is not permitted.",
+  "categories": "Categories",
+  "all_categories": "All Categories",
+  "browse_categories_desc": "Explore our categories and find the best deals in Tunisia",
+  "view_all_categories": "View all categories",
+  "subcategories": "Subcategories",
+  "offers_count": ":count offer(s)",
+  "filter_by_category": "Filter by category",
+  "in_category": "In category",
+  "upload_receipt_card_title": "Upload your payment receipt",
+  "upload_receipt_hint": "Drag and drop your image or click to browse (JPG, PNG, WebP)",
+  "receipt_selected_ready": "Receipt selected and ready to send!",
+  "change_image": "Change image",
+  "uploading": "Uploading...",
+  "nav_categories": "Categories",
+  "no_products_category": "No products available in this category at the moment."
 }
