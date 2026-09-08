@@ -88,5 +88,10 @@
   "cod_amount_to_prepare": "Amount to prepare for the courier:",
   "order_confirmed": "Order Confirmed",
   "all_rights_reserved": "All rights reserved",
-  "search_placeholder": "Search a product, subscription..."
+  "search_placeholder": "Search a product, subscription...",
+  "nav_home": "Home",
+  "nav_catalog": "Catalog",
+  "nav_track": "Track",
+  "nav_whatsapp": "WhatsApp",
+  "buy_button": "Order Now"
 }

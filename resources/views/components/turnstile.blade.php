@@ -1,12 +1,17 @@
-﻿@props(['action' => 'default'])
+@props(['action' => 'default'])
 
-@if(config('services.cloudflare.turnstile_enabled', true))
+@php
+    $turnstileEnabled = \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0' && config('services.cloudflare.turnstile_enabled', true);
+    $siteKey = \App\Models\StoreSetting::get('cloudflare_turnstile_site_key') ?: config('services.cloudflare.turnstile_key');
+@endphp
+
+@if($turnstileEnabled && !empty($siteKey))
     <div class="my-3 flex flex-col items-center justify-center">
         <!-- Cloudflare Turnstile API Script (loaded once) -->
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
         
         <div class="cf-turnstile" 
-             data-sitekey="{{ config('services.cloudflare.turnstile_key') }}" 
+             data-sitekey="{{ $siteKey }}" 
              data-action="{{ $action }}"
              data-theme="light"></div>
 

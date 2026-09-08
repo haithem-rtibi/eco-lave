@@ -459,7 +459,7 @@
 </div>
 
 <!-- Sticky Bottom Bar on Mobile -->
-<div class="lg:hidden fixed bottom-14 inset-x-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 py-2.5 z-30 shadow-lg flex items-center justify-between gap-3 box-border">
+<div class="lg:hidden fixed bottom-0 inset-x-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 py-2.5 z-40 shadow-lg flex items-center justify-between gap-3 box-border">
     <div class="min-w-0">
         <span class="text-[9px] text-gray-400 block uppercase font-extrabold tracking-wider">Total</span>
         <span class="text-lg font-black text-emerald-600 whitespace-nowrap">

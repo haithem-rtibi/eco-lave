@@ -6,8 +6,10 @@ use App\Models\StoreSetting;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -37,6 +39,7 @@ class ManageSettings extends Page
             'store_name' => StoreSetting::get('store_name', 'TN Store'),
             'store_tagline' => StoreSetting::get('store_tagline', 'Le N°1 des abonnements et produits high-tech en Tunisie'),
             'primary_color' => StoreSetting::get('primary_color', '#059669'),
+            'timezone' => StoreSetting::get('timezone', 'Africa/Tunis'),
             'whatsapp_number' => StoreSetting::get('whatsapp_number', '21629888999'),
             'announcement_bar' => StoreSetting::get('announcement_bar', '🔥 Livraison Express 24h & Activation immédiate des abonnements par WhatsApp !'),
             'shipping_fee' => StoreSetting::get('shipping_fee', '7.00'),
@@ -44,6 +47,9 @@ class ManageSettings extends Page
             'seo_meta_description' => StoreSetting::get('seo_meta_description', 'Achetez vos comptes Netflix 4K, abonnements Spotify et produits high-tech par D17 ou à la livraison partout en Tunisie.'),
             'seo_keywords' => StoreSetting::get('seo_keywords', 'netflix tunisie, spotify premium d17, abonnement iptv tunisie, g2g tunisie, d17 tunisie'),
             'facebook_pixel_id' => StoreSetting::get('facebook_pixel_id', ''),
+            'cloudflare_turnstile_enabled' => (bool) (StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0'),
+            'cloudflare_turnstile_site_key' => StoreSetting::get('cloudflare_turnstile_site_key', config('services.cloudflare.turnstile_key')),
+            'cloudflare_turnstile_secret_key' => StoreSetting::get('cloudflare_turnstile_secret_key', config('services.cloudflare.turnstile_secret')),
         ]);
     }
 
@@ -102,6 +108,46 @@ class ManageSettings extends Page
                                 ->numeric()
                                 ->suffix('DT')
                                 ->required(),
+                        ]),
+
+                        Select::make('timezone')
+                            ->label('Fuseau Horaire de la Boutique (Timezone)')
+                            ->options([
+                                'Africa/Tunis' => '🇹🇳 Tunisie (Africa/Tunis - GMT+1)',
+                                'Africa/Algiers' => '🇩🇿 Algérie (Africa/Algiers - GMT+1)',
+                                'Africa/Casablanca' => '🇲🇦 Maroc (Africa/Casablanca - GMT+1)',
+                                'Africa/Tripoli' => '🇱🇾 Libye (Africa/Tripoli - GMT+2)',
+                                'Africa/Cairo' => '🇪🇬 Égypte (Africa/Cairo - GMT+2)',
+                                'Europe/Paris' => '🇫🇷 France / Paris (Europe/Paris - GMT+1/GMT+2)',
+                                'UTC' => '🌐 Temps Universel Coordonné (UTC)',
+                            ])
+                            ->default('Africa/Tunis')
+                            ->searchable()
+                            ->helperText('Définit l\'heure locale pour les commandes, notifications et logs du site et de l\'admin.')
+                            ->required(),
+                    ]),
+
+                Section::make('Sécurité & Protection Cloudflare Turnstile (Captcha)')
+                    ->description('Protégez vos formulaires de commande et de connexion contre les robots et le spam.')
+                    ->icon('heroicon-o-shield-check')
+                    ->schema([
+                        Toggle::make('cloudflare_turnstile_enabled')
+                            ->label('Activer la protection Cloudflare Turnstile')
+                            ->helperText('Vérification transparente anti-robot sur les formulaires de commande et de connexion.')
+                            ->default(true),
+
+                        Grid::make(2)->schema([
+                            TextInput::make('cloudflare_turnstile_site_key')
+                                ->label('Clé du Site Cloudflare (Site Key)')
+                                ->placeholder('Ex: 0x4AAAAAA... ou 1x00000000000000000000AA')
+                                ->helperText('Clé publique générée dans le dashboard Cloudflare Turnstile.'),
+
+                            TextInput::make('cloudflare_turnstile_secret_key')
+                                ->label('Clé Secrète Cloudflare (Secret Key)')
+                                ->password()
+                                ->revealable()
+                                ->placeholder('Ex: 0x4AAAAAA... ou 1x0000000000000000000000000000000AA')
+                                ->helperText('Clé secrète utilisée par le serveur pour valider les tokens.'),
                         ]),
                     ]),
 
@@ -167,12 +213,22 @@ class ManageSettings extends Page
         $state = $this->form->getState();
 
         foreach ($state as $key => $value) {
-            StoreSetting::set($key, $value ?? '');
+            if (is_bool($value)) {
+                StoreSetting::set($key, $value ? '1' : '0');
+            } else {
+                StoreSetting::set($key, $value ?? '');
+            }
+        }
+
+        // Apply timezone immediately
+        if (!empty($state['timezone'])) {
+            date_default_timezone_set($state['timezone']);
+            config(['app.timezone' => $state['timezone']]);
         }
 
         Notification::make()
-            ->title('Paramètres & SEO enregistrés avec succès !')
-            ->body('La couleur, les textes et les balises SEO ont été mis à jour sur tout le site.')
+            ->title('Paramètres, Sécurité & Fuseau Horaire enregistrés !')
+            ->body('La couleur du thème, le Captcha Cloudflare, le fuseau horaire et les textes sont à jour.')
             ->success()
             ->send();
     }

@@ -89,5 +89,10 @@
   "wa_support_desc": "Notre équipe est joignable sur WhatsApp pour confirmer votre virement D17 ou vous assister immédiatement.",
   "contact_support_wa": "Contacter notre Support sur WhatsApp",
   "all_rights_reserved": "Tous droits réservés",
-  "search_placeholder": "Rechercher un produit, abonnement..."
+  "search_placeholder": "Rechercher un produit, abonnement...",
+  "nav_home": "Accueil",
+  "nav_catalog": "Catalogue",
+  "nav_track": "Suivi",
+  "nav_whatsapp": "WhatsApp",
+  "buy_button": "Commander"
 }

@@ -88,5 +88,10 @@
   "cod_amount_to_prepare": "المبلغ المطلوب تحضيره للموزع :",
   "order_confirmed": "تم تأكيد الطلب",
   "all_rights_reserved": "جميع الحقوق محفوظة",
-  "search_placeholder": "ابحث عن منتج أو اشتراك..."
+  "search_placeholder": "ابحث عن منتج أو اشتراك...",
+  "nav_home": "الرئيسية",
+  "nav_catalog": "المنتجات",
+  "nav_track": "التتبع",
+  "nav_whatsapp": "واتساب",
+  "buy_button": "اطلب الآن"
 }

@@ -88,5 +88,10 @@
   "cod_amount_to_prepare": "المبلغ اللي باش تخلّص بيه اللّيفروور :",
   "order_confirmed": "كوموند مريقلة",
   "all_rights_reserved": "جميع الحقوق محفوظة",
-  "search_placeholder": "لوّج على منتوج ولا اشتراك..."
+  "search_placeholder": "لوّج على منتوج ولا اشتراك...",
+  "nav_home": "الرئيسية",
+  "nav_catalog": "السلعة",
+  "nav_track": "التتبع",
+  "nav_whatsapp": "واتساب",
+  "buy_button": "اشري توّة"
 }

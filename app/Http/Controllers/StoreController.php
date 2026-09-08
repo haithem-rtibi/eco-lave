@@ -113,7 +113,7 @@ class StoreController extends Controller
             'payment_method' => 'required|string|exists:payment_methods,code',
             'order_notes' => 'nullable|string|max:500',
             'cf-turnstile-response' => [
-                ! app()->runningUnitTests() && config('services.cloudflare.turnstile_enabled', true) ? 'required' : 'nullable',
+                ! app()->runningUnitTests() && \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0' && config('services.cloudflare.turnstile_enabled', true) ? 'required' : 'nullable',
                 new TurnstileRule(),
             ],
         ];
@@ -220,7 +220,7 @@ class StoreController extends Controller
         $request->validate([
             'payment_receipt' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
             'cf-turnstile-response' => [
-                ! app()->runningUnitTests() && config('services.cloudflare.turnstile_enabled', true) ? 'required' : 'nullable',
+                ! app()->runningUnitTests() && \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0' && config('services.cloudflare.turnstile_enabled', true) ? 'required' : 'nullable',
                 new TurnstileRule(),
             ],
         ]);

@@ -94,13 +94,13 @@
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
             @forelse($products as $product)
                 <article x-show="matches('{{ $product->type }}', '{{ addslashes($product->title) }}')"
-                         class="bg-white border border-gray-200/90 rounded-2xl overflow-hidden flex flex-col relative group transition-all duration-300 hover:shadow-md hover:border-emerald-500/40">
+                         class="bg-white border border-gray-200/90 rounded-2xl overflow-hidden flex flex-col justify-between relative group transition-all duration-300 hover:shadow-md hover:border-emerald-500/40 h-full">
                     
                     <!-- Aspect Square Image Container with Stitch Badges -->
                     <div class="relative w-full aspect-square bg-slate-50 p-2 sm:p-3 flex items-center justify-center overflow-hidden">
                         <img src="{{ $product->thumbnail_url }}" alt="{{ $product->title }}"
                              loading="lazy"
-                             class="w-full h-full object-contain rounded-xl group-hover:scale-105 transition duration-300">
+                             class="w-full h-full object-cover rounded-xl group-hover:scale-105 transition duration-300">
 
                         <!-- Stitch Style Badges -->
                         <div class="absolute top-2 inset-x-2 flex items-center justify-between gap-1 pointer-events-none">
@@ -125,10 +125,10 @@
                     </div>
 
                     <!-- Content -->
-                    <div class="p-2.5 sm:p-4 flex flex-col flex-grow justify-between gap-2">
+                    <div class="p-2.5 sm:p-4 flex flex-col flex-1 justify-between gap-2">
                         <div>
-                            <!-- Product Title -->
-                            <h3 class="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2 min-h-[34px] sm:min-h-[40px] leading-snug group-hover:text-emerald-600 transition">
+                            <!-- Product Title (Equalized height) -->
+                            <h3 class="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2 h-9 sm:h-10 leading-snug group-hover:text-emerald-600 transition">
                                 <a href="{{ route('product.show', $product->slug) }}">
                                     {{ $product->title }}
                                 </a>
@@ -144,7 +144,7 @@
 
                         <!-- Price & CTA Button (Exact Stitch Match) -->
                         <div class="pt-2 border-t border-gray-100">
-                            <div class="flex items-baseline gap-1.5 mb-2">
+                            <div class="flex items-baseline gap-1.5 h-6 mb-2">
                                 <span class="text-sm sm:text-lg font-black text-emerald-600 whitespace-nowrap">
                                     {{ number_format($product->price, 2) }} <span class="text-[10px] sm:text-xs">DT</span>
                                 </span>
@@ -156,8 +156,8 @@
                             </div>
 
                             <a href="{{ route('product.show', $product->slug) }}"
-                               class="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-2 sm:py-2.5 font-bold text-xs flex justify-center items-center gap-1.5 transition active:scale-95 shadow-xs group-hover:shadow-md">
-                                <span>{{ __('order_now') }}</span>
+                               class="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-2 px-2 font-bold text-xs flex justify-center items-center gap-1 transition active:scale-95 shadow-xs group-hover:shadow-md whitespace-nowrap">
+                                <span>{{ __('buy_button') }}</span>
                                 <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
                             </a>
                         </div>

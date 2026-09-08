@@ -47,6 +47,37 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 
+    <!-- Dynamic Theme Color Setup from StoreSettings -->
+    @php
+        $brandColor = $primaryColor ?? \App\Models\StoreSetting::get('primary_color', '#10b981');
+        if (empty($brandColor)) {
+            $brandColor = '#10b981';
+        }
+        
+        // Calculate RGB and color variants
+        $cleanHex = ltrim($brandColor, '#');
+        if (strlen($cleanHex) === 3) {
+            $cleanHex = $cleanHex[0].$cleanHex[0].$cleanHex[1].$cleanHex[1].$cleanHex[2].$cleanHex[2];
+        }
+        if (strlen($cleanHex) !== 6) {
+            $cleanHex = '10b981';
+        }
+        $r = hexdec(substr($cleanHex, 0, 2));
+        $g = hexdec(substr($cleanHex, 2, 2));
+        $b = hexdec(substr($cleanHex, 4, 2));
+
+        // Darker shade for hover (approx 18% darker)
+        $darkR = max(0, min(255, (int)($r * 0.82)));
+        $darkG = max(0, min(255, (int)($g * 0.82)));
+        $darkB = max(0, min(255, (int)($b * 0.82)));
+        $brandColorDark = sprintf('#%02x%02x%02x', $darkR, $darkG, $darkB);
+
+        // Soft tints
+        $brandColor50 = sprintf('rgba(%d, %d, %d, 0.08)', $r, $g, $b);
+        $brandColor100 = sprintf('rgba(%d, %d, %d, 0.15)', $r, $g, $b);
+        $brandColor200 = sprintf('rgba(%d, %d, %d, 0.25)', $r, $g, $b);
+    @endphp
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -60,10 +91,24 @@
                         sans: ['{{ in_array(app()->getLocale(), ["ar", "tn"]) ? "Tajawal" : "Inter" }}', 'sans-serif'],
                     },
                     colors: {
+                        brand: {
+                            DEFAULT: '{{ $brandColor }}',
+                            50: '{{ $brandColor50 }}',
+                            100: '{{ $brandColor100 }}',
+                            500: '{{ $brandColor }}',
+                            600: '{{ $brandColor }}',
+                            700: '{{ $brandColorDark }}',
+                        },
                         emerald: {
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
+                            50: '{{ $brandColor50 }}',
+                            100: '{{ $brandColor100 }}',
+                            200: '{{ $brandColor200 }}',
+                            500: '{{ $brandColor }}',
+                            600: '{{ $brandColor }}',
+                            700: '{{ $brandColorDark }}',
+                            800: '{{ $brandColorDark }}',
+                            900: '{{ $brandColorDark }}',
+                            950: '#0b1120',
                         }
                     }
                 }
@@ -71,13 +116,12 @@
         }
     </script>
 
-    <!-- Dynamic Theme Color Setup from StoreSettings (Default #10b981 Stitch Emerald) -->
-    @php
-        $brandColor = $primaryColor ?? '#10b981';
-    @endphp
     <style>
         :root {
             --brand-primary: {{ $brandColor }};
+            --brand-dark: {{ $brandColorDark }};
+            --brand-50: {{ $brandColor50 }};
+            --brand-100: {{ $brandColor100 }};
         }
         html, body {
             overflow-x: hidden;
@@ -93,10 +137,29 @@
             line-height: 1;
             display: inline-block;
         }
+
+        /* Dynamic Brand Overrides guaranteeing exact color change from Admin */
+        .bg-emerald-600 { background-color: {{ $brandColor }} !important; }
+        .hover\:bg-emerald-700:hover { background-color: {{ $brandColorDark }} !important; }
+        .text-emerald-600 { color: {{ $brandColor }} !important; }
+        .text-emerald-700 { color: {{ $brandColorDark }} !important; }
+        .text-emerald-500 { color: {{ $brandColor }} !important; }
+        .border-emerald-500 { border-color: {{ $brandColor }} !important; }
+        .border-emerald-600 { border-color: {{ $brandColor }} !important; }
+        .focus\:border-emerald-500:focus { border-color: {{ $brandColor }} !important; }
+        .focus\:ring-emerald-500:focus { --tw-ring-color: {{ $brandColor }} !important; }
+        .bg-emerald-50 { background-color: {{ $brandColor50 }} !important; }
+        .bg-emerald-600\/10 { background-color: {{ $brandColor50 }} !important; }
+        .bg-emerald-500\/20 { background-color: {{ $brandColor100 }} !important; }
+        .border-emerald-200 { border-color: {{ $brandColor100 }} !important; }
+        .border-emerald-400\/30 { border-color: {{ $brandColor200 }} !important; }
+        .from-emerald-600 { --tw-gradient-from: {{ $brandColor }} var(--tw-gradient-from-position, 0%) !important; }
+        .to-emerald-700 { --tw-gradient-to: {{ $brandColorDark }} var(--tw-gradient-to-position, 100%) !important; }
+
         .bg-brand { background-color: var(--brand-primary) !important; }
         .text-brand { color: var(--brand-primary) !important; }
         .border-brand { border-color: var(--brand-primary) !important; }
-        .hover\:bg-brand-dark:hover { filter: brightness(0.9); }
+        .hover\:bg-brand-dark:hover { background-color: var(--brand-dark) !important; }
         .focus\:ring-brand:focus { --tw-ring-color: var(--brand-primary) !important; }
         [x-cloak] { display: none !important; }
 
@@ -229,39 +292,41 @@
         </div>
     @endif
 
-    <!-- Mobile Bottom Navigation Bar (Matching Stitch MCP Screen 1 & 2) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex items-center justify-around py-2 px-2">
+    <!-- Mobile Bottom Navigation Bar (Matching Stitch MCP Design) -->
+    @if(!request()->routeIs('product.show'))
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex items-center justify-around h-14 sm:h-16 px-1">
         <!-- Accueil -->
         <a href="{{ route('store.index') }}"
-           class="flex flex-col items-center justify-center px-3 py-1 rounded-xl transition {{ request()->routeIs('store.index') && !request('type') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
-            <span class="material-symbols-outlined text-[22px]">home</span>
-            <span class="text-[10px] mt-0.5">{{ __('home') }}</span>
+           class="flex-1 flex flex-col items-center justify-center py-1 text-center transition {{ request()->routeIs('store.index') && !request('type') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
+            <span class="material-symbols-outlined text-[22px] leading-none">home</span>
+            <span class="text-[10px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_home') }}</span>
         </a>
 
         <!-- Catalogue -->
         <a href="{{ route('store.index') }}#catalog"
-           class="flex flex-col items-center justify-center px-3 py-1 rounded-xl transition {{ request()->has('type') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
-            <span class="material-symbols-outlined text-[22px]">grid_view</span>
-            <span class="text-[10px] mt-0.5">{{ __('all_offers') }}</span>
+           class="flex-1 flex flex-col items-center justify-center py-1 text-center transition {{ request()->has('type') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
+            <span class="material-symbols-outlined text-[22px] leading-none">grid_view</span>
+            <span class="text-[10px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_catalog') }}</span>
         </a>
 
         <!-- Suivi -->
         <a href="{{ route('order.track') }}"
-           class="flex flex-col items-center justify-center px-3 py-1 rounded-xl transition {{ request()->routeIs('order.track') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
-            <span class="material-symbols-outlined text-[22px]">local_shipping</span>
-            <span class="text-[10px] mt-0.5">{{ __('track_order') }}</span>
+           class="flex-1 flex flex-col items-center justify-center py-1 text-center transition {{ request()->routeIs('order.track') ? 'text-emerald-600 font-bold' : 'text-gray-500 hover:text-emerald-600' }}">
+            <span class="material-symbols-outlined text-[22px] leading-none">local_shipping</span>
+            <span class="text-[10px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_track') }}</span>
         </a>
 
         <!-- WhatsApp -->
         @if(!empty($whatsapp))
             <a href="https://wa.me/{{ $whatsapp }}?text={{ urlencode('Bonjour, j\'ai une question sur vos offres.') }}"
                target="_blank"
-               class="flex flex-col items-center justify-center px-3 py-1 rounded-xl transition text-gray-500 hover:text-emerald-600">
-                <span class="material-symbols-outlined text-[22px]">chat</span>
-                <span class="text-[10px] mt-0.5">WhatsApp</span>
+               class="flex-1 flex flex-col items-center justify-center py-1 text-center transition text-gray-500 hover:text-emerald-600">
+                <span class="material-symbols-outlined text-[22px] leading-none">chat</span>
+                <span class="text-[10px] font-semibold mt-1 whitespace-nowrap leading-none">{{ __('nav_whatsapp') }}</span>
             </a>
         @endif
     </nav>
+    @endif
 
     <!-- Footer with Tunisian Trust Seals & CMS Binding -->
     <footer class="bg-white border-t border-gray-200 py-6 sm:py-10 text-center text-xs text-gray-500 mt-8 sm:mt-14 pb-20 md:pb-10">

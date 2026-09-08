@@ -16,11 +16,15 @@ class TurnstileRule implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (app()->runningUnitTests() || ! config('services.cloudflare.turnstile_enabled', true)) {
+        $enabled = \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0' 
+            && config('services.cloudflare.turnstile_enabled', true);
+
+        if (app()->runningUnitTests() || ! $enabled) {
             return;
         }
 
-        $secret = config('services.cloudflare.turnstile_secret');
+        $secret = \App\Models\StoreSetting::get('cloudflare_turnstile_secret_key') 
+            ?: config('services.cloudflare.turnstile_secret');
 
         if (blank($value)) {
             $fail(__('Veuillez valider le test de sécurité (Captcha).'));
