@@ -17,7 +17,8 @@ class OrderInfolist
         return $schema
             ->components([
                 // 1. Articles Commandés (Produits / Abonnements)
-                Section::make('🛒 Ce que le client a commandé')
+                Section::make('Articles de la commande')
+                    ->icon('heroicon-m-shopping-bag')
                     ->description('Détail des produits et options choisis par le client')
                     ->schema([
                         RepeatableEntry::make('items')
@@ -32,7 +33,7 @@ class OrderInfolist
                                     TextEntry::make('product_type')
                                         ->label('Type')
                                         ->badge()
-                                        ->formatStateUsing(fn ($state) => $state === 'digital_subscription' ? '⚡ Digital / Compte' : '📦 Physique')
+                                        ->formatStateUsing(fn ($state) => $state === 'digital_subscription' ? 'Digital / Compte' : 'Physique')
                                         ->color(fn ($state) => $state === 'digital_subscription' ? 'info' : 'gray'),
 
                                     TextEntry::make('quantity')
@@ -66,10 +67,28 @@ class OrderInfolist
                             ->label('Remarque du client')
                             ->placeholder('Aucune remarque')
                             ->columnSpanFull(),
+
+                        TextEntry::make('custom_fields')
+                            ->label('Informations personnalisées renseignées par le client')
+                            ->formatStateUsing(function ($state) {
+                                if (empty($state) || ! is_array($state)) {
+                                    return 'Aucune';
+                                }
+                                $lines = [];
+                                foreach ($state as $field) {
+                                    $label = e($field['label'] ?? $field['key'] ?? '');
+                                    $value = e($field['value'] ?? '');
+                                    $lines[] = "<strong>{$label}</strong> : {$value}";
+                                }
+                                return new \Illuminate\Support\HtmlString(implode('<br>', $lines));
+                            })
+                            ->visible(fn ($record) => ! empty($record->custom_fields))
+                            ->columnSpanFull(),
                     ]),
 
                 // 2. Preuve de Paiement (Screenshot Reçu D17 / Virement)
-                Section::make('💳 Paiement & Reçu (Screenshot D17 / Virement)')
+                Section::make('Paiement & Reçu (Screenshot D17 / Virement)')
+                    ->icon('heroicon-m-credit-card')
                     ->description('Vérifiez la preuve de paiement envoyée par le client')
                     ->schema([
                         Grid::make(3)->schema([
@@ -94,10 +113,10 @@ class OrderInfolist
                                 ->label('Statut du Paiement')
                                 ->badge()
                                 ->formatStateUsing(fn ($state) => match ($state) {
-                                    'pending' => '⏳ En attente de vérification',
-                                    'uploaded' => '📸 Reçu envoyé (À vérifier)',
-                                    'verified' => '✅ Paiement validé',
-                                    'failed' => '❌ Paiement rejeté',
+                                    'pending' => 'En attente de vérification',
+                                    'uploaded' => 'Reçu envoyé (À vérifier)',
+                                    'verified' => 'Paiement validé',
+                                    'failed' => 'Paiement rejeté',
                                     default => $state,
                                 })
                                 ->color(fn ($state) => match ($state) {
@@ -114,17 +133,19 @@ class OrderInfolist
                                 ->color(fn (Order $record): string => $record->status_color),
                         ]),
 
-                        ImageEntry::make('payment_receipt_url')
+                        ImageEntry::make('payment_receipt')
                             ->label('Capture d\'écran du Reçu de Paiement')
                             ->height(350)
                             ->extraImgAttributes(['class' => 'rounded-xl shadow-md border border-gray-200 object-contain max-w-md'])
-                            ->url(fn (Order $record) => $record->payment_receipt_url, shouldOpenInNewTab: true)
-                            ->placeholder('⚠️ Aucun reçu téléversé pour le moment')
+                            ->imageUrl(fn (Order $record) => $record->payment_receipt_path ? route('admin.orders.receipt', $record) : null)
+                            ->url(fn (Order $record) => $record->payment_receipt_path ? route('admin.orders.receipt', $record) : null, shouldOpenInNewTab: true)
+                            ->placeholder('Aucun reçu téléversé pour le moment')
                             ->columnSpanFull(),
                     ]),
 
                 // 3. Coordonnées du Client & Livraison
-                Section::make('👤 Informations du Client & Livraison')
+                Section::make('Informations du Client & Livraison')
+                    ->icon('heroicon-m-user')
                     ->schema([
                         Grid::make(3)->schema([
                             TextEntry::make('customer_name')
@@ -134,7 +155,7 @@ class OrderInfolist
                             TextEntry::make('customer_phone')
                                 ->label('Téléphone')
                                 ->url(fn (Order $record) => $record->whatsapp_chat_url, shouldOpenInNewTab: true)
-                                ->suffix(' (Ouvrir WhatsApp 💬)'),
+                                ->suffix(' (Ouvrir WhatsApp)'),
 
                             TextEntry::make('customer_email')
                                 ->label('Email')
@@ -158,7 +179,8 @@ class OrderInfolist
                     ]),
 
                 // 4. Fulfillment Digital & Notes Administrateur
-                Section::make('⚡ Livraisons & Notes Internes')
+                Section::make('Livraisons & Notes Internes')
+                    ->icon('heroicon-m-bolt')
                     ->schema([
                         TextEntry::make('digital_credentials')
                             ->label('Identifiants / Compte livré')

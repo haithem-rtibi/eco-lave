@@ -111,4 +111,26 @@ class TunisiaGeography
     {
         return array_keys(self::getWilayasWithDelegations());
     }
+
+    /**
+     * Check if a wilaya exists among the 24 governorates.
+     */
+    public static function isValidWilaya(?string $wilaya): bool
+    {
+        return !empty($wilaya) && array_key_exists($wilaya, self::getWilayasWithDelegations());
+    }
+
+    /**
+     * Check if delegation belongs to the given wilaya.
+     */
+    public static function isValidDelegation(?string $wilaya, ?string $delegation): bool
+    {
+        if (!self::isValidWilaya($wilaya) || empty($delegation)) {
+            return false;
+        }
+
+        $delegations = self::getWilayasWithDelegations()[$wilaya] ?? [];
+
+        return in_array($delegation, $delegations, true);
+    }
 }

@@ -77,14 +77,14 @@ class OrdersTable
                         default => 'gray',
                     }),
 
-                ImageColumn::make('payment_receipt_path')
+                ImageColumn::make('payment_receipt')
                     ->label('Reçu D17')
-                    ->disk('public')
                     ->square()
                     ->size(45)
                     ->placeholder('Aucun reçu')
                     ->extraImgAttributes(['class' => 'rounded shadow-sm cursor-pointer'])
-                    ->url(fn (Order $record) => $record->payment_receipt_url, shouldOpenInNewTab: true),
+                    ->imageUrl(fn (Order $record) => $record->payment_receipt_path ? route('admin.orders.receipt', $record) : null)
+                    ->url(fn (Order $record) => $record->payment_receipt_path ? route('admin.orders.receipt', $record) : null, shouldOpenInNewTab: true),
 
                 TextColumn::make('total_amount')
                     ->label('Montant Total')
@@ -132,6 +132,14 @@ class OrdersTable
                     ),
             ])
             ->recordActions([
+                Action::make('preview_receipt')
+                    ->label('Voir Reçu')
+                    ->icon('heroicon-m-photo')
+                    ->color('info')
+                    ->tooltip('Voir la capture du reçu de paiement')
+                    ->visible(fn (Order $record): bool => !empty($record->payment_receipt_path))
+                    ->url(fn (Order $record): string => route('admin.orders.receipt', $record), shouldOpenInNewTab: true),
+
                 Action::make('whatsapp')
                     ->label('WhatsApp')
                     ->icon('heroicon-m-chat-bubble-left-right')

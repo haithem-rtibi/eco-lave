@@ -31,19 +31,25 @@ class Order extends Model
         'status',
         'digital_credentials',
         'admin_notes',
+        'custom_fields',
     ];
 
     protected $casts = [
         'subtotal' => 'decimal:2',
         'shipping_cost' => 'decimal:2',
         'total_amount' => 'decimal:2',
+        'custom_fields' => 'array',
     ];
 
     protected static function booted(): void
     {
         static::creating(function ($order) {
             if (empty($order->tracking_code)) {
-                $order->tracking_code = 'ORD-' . strtoupper(Str::random(6));
+                do {
+                    $code = 'ORD-' . strtoupper(Str::random(8));
+                } while (static::where('tracking_code', $code)->exists());
+
+                $order->tracking_code = $code;
             }
         });
     }
@@ -84,7 +90,7 @@ class Order extends Model
         $phone = $this->clean_phone;
         $itemsText = $this->items->pluck('product_title')->join(', ');
 
-        $message = "Bonjour {$this->customer_name} 👋,\n"
+        $message = "Bonjour {$this->customer_name},\n"
             . "Je vous contacte au sujet de votre commande *{$this->tracking_code}* ({$itemsText}) sur notre boutique.\n";
 
         if ($this->isDigital()) {

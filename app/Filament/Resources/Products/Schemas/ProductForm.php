@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -107,7 +108,7 @@ class ProductForm
                             ->helperText('Téléversez une image carrée ou rectangulaire de bonne qualité.'),
 
                         TagsInput::make('features')
-                            ->label('Points Forts / Garanties (Affichent des coches vertes ✅)')
+                            ->label('Points Forts / Garanties (Affichent des coches vertes)')
                             ->placeholder('Ajouter un avantage et appuyer sur Entrée')
                             ->helperText('Ex: Profil Privé avec PIN, Garantie 30 Jours, Livraison 15 minutes'),
 
@@ -120,14 +121,56 @@ class ProductForm
                             ->rows(5),
                     ]),
 
+                Section::make('Champs Personnalisés Requis du Client (Dynamic Custom Fields)')
+                    ->description('Définissez les informations que le client doit obligatoirement ou facultativement renseigner lors de la commande (ex: Player ID, Région, Email compte).')
+                    ->schema([
+                        Repeater::make('custom_fields')
+                            ->label('Champs du formulaire de commande')
+                            ->schema([
+                                TextInput::make('key')
+                                    ->label('Clé technique (sans espaces)')
+                                    ->placeholder('ex: player_id')
+                                    ->required(),
+                                TextInput::make('label')
+                                    ->label('Libellé affiché au client')
+                                    ->placeholder('ex: Identifiant Joueur / ID')
+                                    ->required(),
+                                Select::make('type')
+                                    ->label('Type de champ')
+                                    ->options([
+                                        'text' => 'Texte court',
+                                        'number' => 'Nombre',
+                                        'textarea' => 'Texte long',
+                                        'select' => 'Liste déroulante',
+                                    ])
+                                    ->default('text')
+                                    ->required(),
+                                TextInput::make('options')
+                                    ->label('Options pour liste déroulante (séparées par une virgule)')
+                                    ->placeholder('Europe, Amérique, Asie'),
+                                TextInput::make('placeholder')
+                                    ->label('Indication / Placeholder')
+                                    ->placeholder('ex: Entrez votre ID'),
+                                Toggle::make('is_required')
+                                    ->label('Champ obligatoire')
+                                    ->default(true),
+                            ])
+                            ->columns(2)
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['label'] ?? null),
+                    ]),
+
                 Section::make('Stock & Paramètres de Livraison')
                     ->schema([
                         Grid::make(2)->schema([
                             TextInput::make('stock_quantity')
                                 ->label('Quantité en Stock')
                                 ->numeric()
-                                ->default(100)
-                                ->required(),
+                                ->required(fn (callable $get) => $get('type') === 'physical')
+                                ->nullable(fn (callable $get) => $get('type') !== 'physical')
+                                ->helperText(fn (callable $get) => $get('type') === 'physical'
+                                    ? 'Obligatoire pour les produits physiques (bloque la commande si stock = 0).'
+                                    : 'Optionnel pour les produits digitaux : laissez vide pour un stock illimité.'),
 
                             TextInput::make('sku')
                                 ->label('Code SKU (Optionnel)'),

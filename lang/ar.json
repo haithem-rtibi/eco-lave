@@ -115,5 +115,17 @@
   "install_app_title": "تثبيت التطبيق",
   "install_app_desc": "قم بتثبيت التطبيق على هاتفك لتجربة تصفح وطلب أسرع",
   "install_app_btn": "تثبيت الآن",
-  "later": "لاحقاً"
+  "later": "لاحقاً",
+  "privacy_verification_title": "حماية البيانات الشخصية",
+  "privacy_verification_desc": "لأسباب أمنية ولحماية خصوصيتك، يرجى إدخال رقم هاتفك لعرض بيانات الحساب وتفاصيل الطلب.",
+  "unlock_order": "إلغاء قفل الطلب",
+  "credentials_ready_locked": "بيانات الحساب جاهزة (مغلقة)",
+  "unlock_credentials_hint": "يرجى تأكيد رقم هاتفك أعلاه لعرض بيانات الحساب السرية.",
+  "receipt_already_uploaded": "تم إرسال الوصل مسبقاً وهو قيد المراجعة من قبل فريقنا.",
+  "receipt_rejected_reupload": "لم يتم قبول الوصل السابق. يرجى رفع صورة واضحة جديدة.",
+  "too_many_attempts_retry_later": "محاولات كثيرة جداً. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
+  "phone_verification_failed": "رقم الهاتف غير متطابق مع هذا الطلب.",
+  "verification_success": "تم التحقق بنجاح. تم فتح تفاصيل طلبك.",
+  "phone_verification_placeholder": "مثال: 29888999",
+  "receipt_view_locked": "يرجى تأكيد رقم هاتفك لعرض وصل الدفع."
 }

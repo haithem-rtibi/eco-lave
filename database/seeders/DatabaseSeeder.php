@@ -17,11 +17,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Create Default Admin
-        User::firstOrCreate(
+        User::updateOrCreate(
             ['email' => 'admin@example.com'],
             [
                 'name' => 'Store Admin',
                 'password' => Hash::make('ChangeMe!2026'),
+                'is_admin' => true,
                 'email_verified_at' => now(),
             ]
         );

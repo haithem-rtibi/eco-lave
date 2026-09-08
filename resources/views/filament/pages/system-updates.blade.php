@@ -588,7 +588,7 @@
             <div class="su-hero-pills">
                 <span class="su-pill su-pill-emerald">
                     <span class="su-pulse-dot"></span>
-                    <span>Production Stable {{ $info['version'] ?? ('v' . config('app.version', '1.7.2')) }}</span>
+                    <span>Production Stable {{ $info['version'] ?? ('v' . config('app.version', '1.8.0')) }}</span>
                 </span>
                 <span class="su-pill su-pill-blue">
                     <span class="su-badge-icon">
@@ -621,7 +621,7 @@
                 </div>
                 <div class="su-stat-info">
                     <span class="su-stat-label">Version Release</span>
-                    <span class="su-stat-val">{{ $info['version'] ?? ('v' . config('app.version', '1.7.2')) }}</span>
+                    <span class="su-stat-val">{{ $info['version'] ?? ('v' . config('app.version', '1.8.0')) }}</span>
                     <span class="su-stat-sub">Semantic Versioning</span>
                 </div>
             </div>

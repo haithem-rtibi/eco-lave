@@ -69,6 +69,41 @@
 
             <div class="p-4 sm:p-8 space-y-6 sm:space-y-8">
 
+                @if(!$isVerified)
+                    <!-- Dual-Factor Verification Shield Card (Stitch Security Style) -->
+                    <div class="bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 text-white rounded-2xl p-4 sm:p-6 border border-emerald-500/30 shadow-xl space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[22px]">verified_user</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white">{{ __('privacy_verification_title') }}</h3>
+                                <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5 leading-relaxed">{{ __('privacy_verification_desc') }}</p>
+                            </div>
+                        </div>
+
+                        @if(!empty($verificationError) || session('verification_error'))
+                            <div class="p-3 rounded-xl bg-red-500/20 border border-red-500/40 text-xs text-red-200 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[16px] text-red-400 shrink-0">error</span>
+                                <span>{{ $verificationError ?: session('verification_error') }}</span>
+                            </div>
+                        @endif
+
+                        <form action="{{ route('order.track.verify_phone') }}" method="POST" class="flex flex-col xs:flex-row gap-2 pt-1">
+                            @csrf
+                            <input type="hidden" name="tracking_code" value="{{ $order->tracking_code }}">
+                            <input type="tel" name="phone" required placeholder="{{ __('phone_verification_placeholder') }}"
+                                   value="{{ old('phone', request('phone', '')) }}"
+                                   class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-mono border border-slate-700 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 placeholder-slate-500">
+                            <button type="submit"
+                                    class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-md flex items-center justify-center gap-1.5 shrink-0 active:scale-95">
+                                <span class="material-symbols-outlined text-[16px]">lock_open</span>
+                                <span>{{ __('unlock_order') }}</span>
+                            </button>
+                        </form>
+                    </div>
+                @endif
+
                 <!-- 4-Step Stepper (Matching Stitch Screen 4) -->
                 <div>
                     <h3 class="text-[11px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">{{ __('order_progress') }}</h3>
@@ -124,65 +159,78 @@
                 </div>
 
                 <!-- Digital Delivered Account Box (Stitch Screen 4 Dark Box) -->
-                @if($order->isDigital() && $order->status === 'delivered' && !empty($order->digital_credentials))
-                    <div class="bg-slate-950 text-white rounded-2xl p-5 sm:p-6 shadow-xl space-y-3.5 border border-slate-800 relative overflow-hidden"
-                         x-data="{
-                             copiedCreds: false,
-                             copyCreds() {
-                                 const el = this.$refs.credsContent;
-                                 if (!el) return;
-                                 const text = el.innerText.trim();
-                                 if (navigator.clipboard && window.isSecureContext) {
-                                     navigator.clipboard.writeText(text).then(() => {
+                @if($order->isDigital() && $order->status === 'delivered')
+                    @if($isVerified && !empty($digitalCredentials))
+                        <div class="bg-slate-950 text-white rounded-2xl p-5 sm:p-6 shadow-xl space-y-3.5 border border-slate-800 relative overflow-hidden"
+                             x-data="{
+                                 copiedCreds: false,
+                                 copyCreds() {
+                                     const el = this.$refs.credsContent;
+                                     if (!el) return;
+                                     const text = el.innerText.trim();
+                                     if (navigator.clipboard && window.isSecureContext) {
+                                         navigator.clipboard.writeText(text).then(() => {
+                                             this.copiedCreds = true;
+                                             setTimeout(() => this.copiedCreds = false, 2500);
+                                         }).catch(() => {
+                                             this.fallbackCopy(text);
+                                         });
+                                     } else {
+                                         this.fallbackCopy(text);
+                                     }
+                                 },
+                                 fallbackCopy(text) {
+                                     const ta = document.createElement('textarea');
+                                     ta.value = text;
+                                     ta.style.position = 'fixed';
+                                     ta.style.left = '-9999px';
+                                     ta.style.top = '-9999px';
+                                     document.body.appendChild(ta);
+                                     ta.focus();
+                                     ta.select();
+                                     try {
+                                         document.execCommand('copy');
                                          this.copiedCreds = true;
                                          setTimeout(() => this.copiedCreds = false, 2500);
-                                     }).catch(() => {
-                                         this.fallbackCopy(text);
-                                     });
-                                 } else {
-                                     this.fallbackCopy(text);
+                                     } catch (err) {
+                                         console.error('Failed to copy', err);
+                                     }
+                                     document.body.removeChild(ta);
                                  }
-                             },
-                             fallbackCopy(text) {
-                                 const ta = document.createElement('textarea');
-                                 ta.value = text;
-                                 ta.style.position = 'fixed';
-                                 ta.style.left = '-9999px';
-                                 ta.style.top = '-9999px';
-                                 document.body.appendChild(ta);
-                                 ta.focus();
-                                 ta.select();
-                                 try {
-                                     document.execCommand('copy');
-                                     this.copiedCreds = true;
-                                     setTimeout(() => this.copiedCreds = false, 2500);
-                                 } catch (err) {
-                                     console.error('Failed to copy', err);
-                                 }
-                                 document.body.removeChild(ta);
-                             }
-                         }">
-                        <div class="flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-2 font-black text-sm sm:text-base text-emerald-400">
-                                <span class="material-symbols-outlined text-[22px]">vpn_key</span>
-                                <span>{{ __('your_account_is_ready') }}</span>
+                             }">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2 font-black text-sm sm:text-base text-emerald-400">
+                                    <span class="material-symbols-outlined text-[22px]">vpn_key</span>
+                                    <span>{{ __('your_account_is_ready') }}</span>
+                                </div>
+                                <button type="button"
+                                        @click="copyCreds()"
+                                        class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm active:scale-95 shrink-0">
+                                    <span class="material-symbols-outlined text-[15px]" x-text="copiedCreds ? 'check' : 'content_copy'">content_copy</span>
+                                    <span x-show="!copiedCreds">{{ __('copy') }}</span>
+                                    <span x-show="copiedCreds" x-cloak>{{ __('copied') }}</span>
+                                </button>
                             </div>
-                            <button type="button"
-                                    @click="copyCreds()"
-                                    class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm active:scale-95 shrink-0">
-                                <span class="material-symbols-outlined text-[15px]" x-text="copiedCreds ? 'check' : 'content_copy'">content_copy</span>
-                                <span x-show="!copiedCreds">{{ __('copy') }}</span>
-                                <span x-show="copiedCreds" x-cloak>{{ __('copied') }}</span>
-                            </button>
+                            <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                                {{ __('digital_creds_instruction') }}
+                            </p>
+                            <div class="rounded-xl p-4 font-mono text-xs sm:text-sm font-semibold whitespace-pre-line select-all break-all shadow-inner leading-relaxed border"
+                                 style="color: #4ade80 !important; background-color: #030712 !important; border-color: #1f2937 !important;"
+                                 dir="ltr"
+                                 x-ref="credsContent">{{ $digitalCredentials }}</div>
                         </div>
-                        <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
-                            {{ __('digital_creds_instruction') }}
-                        </p>
-                        <div class="rounded-xl p-4 font-mono text-xs sm:text-sm font-semibold whitespace-pre-line select-all break-all shadow-inner leading-relaxed border"
-                             style="color: #4ade80 !important; background-color: #030712 !important; border-color: #1f2937 !important;"
-                             dir="ltr"
-                             x-ref="credsContent">{{ $order->digital_credentials }}</div>
-                    </div>
+                    @else
+                        <!-- Locked Credentials Card when Unverified -->
+                        <div class="bg-slate-950 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 space-y-2">
+                            <div class="flex items-center gap-2 text-amber-400 font-bold text-xs sm:text-sm">
+                                <span class="material-symbols-outlined text-[18px]">vpn_key</span>
+                                <span>{{ __('credentials_ready_locked') }}</span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+                                {{ __('unlock_credentials_hint') }}
+                            </p>
+                        </div>
+                    @endif
                 @endif
 
                 <!-- Payment Status Section -->
@@ -246,13 +294,22 @@
                             <span>{{ __('payment_proof') }}</span>
                         </h3>
 
-                        @if($order->payment_receipt_path)
+                        @if($order->payment_status === 'failed')
+                            <div class="p-3.5 sm:p-4 bg-red-50 border border-red-200 rounded-xl text-xs space-y-1.5">
+                                <div class="flex items-center gap-2 text-red-700 font-bold">
+                                    <span class="material-symbols-outlined text-[18px]">error</span>
+                                    <span>{{ __('receipt_rejected_reupload') }}</span>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if($isVerified && $receiptUrl)
                             <div class="relative overflow-hidden flex flex-col sm:flex-row items-center gap-3 sm:gap-4 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950/40 text-white p-4 sm:p-5 rounded-2xl border border-emerald-500/40 shadow-lg group">
                                 <!-- Ambient glow effect -->
                                 <div class="absolute -right-8 -top-8 w-32 h-32 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition duration-700"></div>
 
                                 <div class="relative shrink-0">
-                                    <img src="{{ $order->payment_receipt_url }}" alt="Reçu de paiement"
+                                    <img src="{{ $receiptUrl }}" alt="Reçu de paiement"
                                          class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-xl border-2 border-emerald-500/60 shadow-md cursor-pointer hover:scale-105 transition duration-300 ring-4 ring-emerald-500/20"
                                          onclick="window.open(this.src, '_blank')">
                                     <div class="absolute -bottom-1 -right-1 bg-emerald-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-md ring-2 ring-slate-900">
@@ -265,11 +322,19 @@
                                         <span>{{ __('receipt_received') }}</span>
                                     </span>
                                     <p class="text-slate-300 text-[11px] sm:text-xs leading-relaxed max-w-md">{{ __('receipt_under_review') }}</p>
-                                    <button type="button" onclick="window.open('{{ $order->payment_receipt_url }}', '_blank')"
+                                    <button type="button" onclick="window.open('{{ $receiptUrl }}', '_blank')"
                                             class="inline-flex items-center gap-1 text-[11px] text-emerald-300 hover:text-white font-bold transition pt-1">
                                         <span class="material-symbols-outlined text-[14px]">zoom_in</span>
                                         <span>{{ __('click_image_zoom') }}</span>
                                     </button>
+                                </div>
+                            </div>
+                        @elseif(!$isVerified && $hasReceipt)
+                            <div class="p-4 bg-slate-900 text-white rounded-2xl border border-slate-800 text-xs flex items-center gap-3">
+                                <span class="material-symbols-outlined text-emerald-400 text-[22px]">shield</span>
+                                <div>
+                                    <span class="font-bold block text-emerald-300">{{ __('receipt_received') }}</span>
+                                    <span class="text-slate-400 text-[11px]">{{ __('receipt_view_locked') }}</span>
                                 </div>
                             </div>
                         @else
@@ -436,18 +501,30 @@
                         </div>
                         <div class="flex justify-between text-gray-600">
                             <span>{{ __('phone') }}</span>
-                            <span class="font-bold text-gray-900 font-mono">{{ $order->customer_phone }}</span>
+                            <span class="font-bold text-gray-900 font-mono">
+                                {{ $isVerified ? $order->customer_phone : \Illuminate\Support\Str::mask($order->customer_phone, '•', 0, -3) }}
+                            </span>
                         </div>
                         @if($order->wilaya)
                             <div class="flex justify-between text-gray-600">
                                 <span>{{ __('delivery') }}</span>
-                                <span class="font-bold text-gray-900">{{ $order->delegation }}, {{ $order->wilaya }}</span>
+                                <span class="font-bold text-gray-900">
+                                    {{ $isVerified ? ($order->delegation ? $order->delegation . ', ' . $order->wilaya : $order->wilaya) : ($order->wilaya . ' (••••••••)') }}
+                                </span>
                             </div>
                         @endif
                         <div class="flex justify-between text-gray-600">
                             <span>{{ __('payment_method') }} :</span>
                             <span class="font-bold text-gray-900 uppercase">{{ $order->payment_method }}</span>
                         </div>
+                        @if($isVerified && !empty($order->custom_fields) && is_array($order->custom_fields))
+                            @foreach($order->custom_fields as $cf)
+                                <div class="flex justify-between text-gray-600">
+                                    <span>{{ $cf['label'] ?? $cf['key'] }}</span>
+                                    <span class="font-bold text-gray-900">{{ $cf['value'] ?? '' }}</span>
+                                </div>
+                            @endforeach
+                        @endif
                         <div class="flex justify-between text-xs sm:text-sm font-extrabold text-gray-900 pt-2 border-t border-gray-200">
                             <span>{{ __('total_amount') }}</span>
                             <span class="text-emerald-600">{{ number_format($order->total_amount, 2) }} DT</span>
@@ -475,6 +552,7 @@
             </div>
         </div>
 
+        @if(empty($hasReceipt) || ($order && $order->payment_status === 'failed'))
         <!-- Dedicated JavaScript for Receipt Upload Component -->
         <script>
             function receiptUploader() {
@@ -583,6 +661,7 @@
                 };
             }
         </script>
+        @endif
     @endif
 
 </div>

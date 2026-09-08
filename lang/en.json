@@ -115,5 +115,17 @@
   "install_app_title": "Install App",
   "install_app_desc": "Install our application on your phone for a faster shopping experience",
   "install_app_btn": "Install Now",
-  "later": "Later"
+  "later": "Later",
+  "privacy_verification_title": "Personal Data Protection",
+  "privacy_verification_desc": "For security and privacy reasons, please enter your phone number to reveal order credentials and details.",
+  "unlock_order": "Unlock Order",
+  "credentials_ready_locked": "Credentials Ready (Locked)",
+  "unlock_credentials_hint": "Please confirm your phone number above to reveal your confidential credentials.",
+  "receipt_already_uploaded": "A receipt has already been submitted and is under review by our team.",
+  "receipt_rejected_reupload": "Your previous receipt was rejected. Please upload a new clear screenshot.",
+  "too_many_attempts_retry_later": "Too many verification attempts. Please try again in a few minutes.",
+  "phone_verification_failed": "The phone number does not match this order.",
+  "verification_success": "Verification successful. Your order is unlocked.",
+  "phone_verification_placeholder": "e.g. 29888999",
+  "receipt_view_locked": "Please verify your phone number to view the payment receipt."
 }

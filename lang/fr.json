@@ -115,5 +115,17 @@
   "install_app_title": "Installer l'Application",
   "install_app_desc": "Installez l'application sur votre téléphone pour commander plus rapidement",
   "install_app_btn": "Installer",
-  "later": "Plus tard"
+  "later": "Plus tard",
+  "privacy_verification_title": "Protection des Données Personnelles",
+  "privacy_verification_desc": "Pour des raisons de sécurité et de confidentialité, veuillez saisir votre numéro de téléphone pour afficher les identifiants et détails de votre commande.",
+  "unlock_order": "Déverrouiller la commande",
+  "credentials_ready_locked": "Identifiants Prêts (Verrouillés)",
+  "unlock_credentials_hint": "Veuillez confirmer votre numéro de téléphone ci-dessus pour révéler vos identifiants confidentiels.",
+  "receipt_already_uploaded": "Un reçu a déjà été envoyé et est en cours d'examen par notre équipe.",
+  "receipt_rejected_reupload": "Votre précédent reçu n'a pas été validé. Veuillez téléverser une nouvelle capture nette.",
+  "too_many_attempts_retry_later": "Trop de tentatives de vérification. Veuillez réessayer dans quelques minutes.",
+  "phone_verification_failed": "Le numéro de téléphone ne correspond pas à cette commande.",
+  "verification_success": "Vérification réussie. Votre commande est déverrouillée.",
+  "phone_verification_placeholder": "Ex: 29888999",
+  "receipt_view_locked": "Veuillez vérifier votre numéro de téléphone pour afficher le reçu de paiement."
 }

@@ -27,6 +27,7 @@ class Product extends Model
         'thumbnail',
         'images',
         'features',
+        'custom_fields',
         'stock_quantity',
         'sku',
         'digital_notes',
@@ -39,6 +40,7 @@ class Product extends Model
         'compare_price' => 'decimal:2',
         'images' => 'array',
         'features' => 'array',
+        'custom_fields' => 'array',
         'is_active' => 'boolean',
         'is_featured' => 'boolean',
         'stock_quantity' => 'integer',
@@ -55,12 +57,26 @@ class Product extends Model
 
     public function isDigital(): bool
     {
-        return $this->type === 'digital_subscription';
+        return $this->type === 'digital_subscription' || $this->type === 'digital';
     }
 
     public function isPhysical(): bool
     {
         return $this->type === 'physical';
+    }
+
+    public function hasStock(): bool
+    {
+        if ($this->isPhysical()) {
+            return (int) $this->stock_quantity > 0;
+        }
+
+        return $this->stock_quantity === null || (int) $this->stock_quantity > 0;
+    }
+
+    public function isOutOfStock(): bool
+    {
+        return ! $this->hasStock();
     }
 
     public function category(): BelongsTo

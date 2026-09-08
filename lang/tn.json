@@ -114,5 +114,17 @@
   "install_app_title": "هبط الأبليكاسيون",
   "install_app_desc": "هبط الأبليكاسيون على تليفونك باش تشري وتتبع الكوموندات بأسرع طريقة",
   "install_app_btn": "تنصيب توّة",
-  "later": "مبعد"
+  "later": "مبعد",
+  "privacy_verification_title": "حماية المعطيات الشخصية",
+  "privacy_verification_desc": "لأسباب أمنية، حط نيمرو التيليفون متاعك باش تشوف معلومات الكونت والكوموند متاعك.",
+  "unlock_order": "حل الكوموند",
+  "credentials_ready_locked": "معلومات الكونت حاضرة (مسكرة)",
+  "unlock_credentials_hint": "أكّد نيمرو التيليفون متاعك الفوق باش تشوف معلومات الكونت السريّة.",
+  "receipt_already_uploaded": "الوصل تبعث ديجا وقاعدين نثبتو فيه مع الإدارة.",
+  "receipt_rejected_reupload": "الوصل لقديم ما تقبلش. عاود ابعث تصويرة واضحة.",
+  "too_many_attempts_retry_later": "برشا محاولات غالطة. عاود جرب بعد دريجين.",
+  "phone_verification_failed": "نيمرو التيليفون ماهوش مطابق للكوموند هذي.",
+  "verification_success": "تم التثبت بنجاح. تفاصيل الكوموند تحلت.",
+  "phone_verification_placeholder": "مثال: 29888999",
+  "receipt_view_locked": "ثبت نيمرو التيليفون متاعك باش تشوف وصل الخلاص."
 }

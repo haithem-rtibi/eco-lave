@@ -12,6 +12,8 @@ use App\Models\Product;
 use App\Models\StoreSetting;
 use App\Rules\TurnstileRule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -131,7 +133,7 @@ class StoreController extends Controller
         // Base validation rules
         $rules = [
             'customer_name' => 'required|string|max:150',
-            'customer_phone' => 'required|string|min:8|max:20',
+            'customer_phone' => ['required', 'string', 'regex:/^(?:(?:\+?216)|00216)?[2459]\d{7}$/'],
             'customer_email' => 'nullable|email|max:150',
             'payment_method' => 'required|string|exists:payment_methods,code',
             'order_notes' => 'nullable|string|max:500',
@@ -141,13 +143,62 @@ class StoreController extends Controller
             ],
         ];
 
-        // If product is physical, require Wilaya and Address
+        // If product is physical, require Wilaya and Address with strict geographic validation
         if ($product->isPhysical()) {
-            $rules['wilaya'] = 'required|string|max:100';
-            $rules['delegation'] = 'nullable|string|max:100';
+            $rules['wilaya'] = [
+                'required',
+                'string',
+                'max:100',
+                function ($attribute, $value, $fail) {
+                    if (! TunisiaGeography::isValidWilaya($value)) {
+                        $fail(__('Le gouvernorat sélectionné est invalide.'));
+                    }
+                },
+            ];
+            $rules['delegation'] = [
+                'required',
+                'string',
+                'max:100',
+                function ($attribute, $value, $fail) use ($request) {
+                    $wilaya = $request->input('wilaya');
+                    if (! TunisiaGeography::isValidDelegation($wilaya, $value)) {
+                        $fail(__('La délégation sélectionnée ne correspond pas au gouvernorat choisi.'));
+                    }
+                },
+            ];
             $rules['address'] = 'required|string|max:300';
         } else {
             $rules['customer_email'] = 'nullable|email|max:150';
+        }
+
+        // Validate dynamic custom fields configured for this product
+        if (! empty($product->custom_fields) && is_array($product->custom_fields)) {
+            foreach ($product->custom_fields as $cf) {
+                $key = $cf['key'] ?? '';
+                if (! $key) {
+                    continue;
+                }
+
+                $fieldRuleKey = 'custom_fields.' . $key;
+                $fieldRules = [];
+
+                if (! empty($cf['is_required'])) {
+                    $fieldRules[] = 'required';
+                } else {
+                    $fieldRules[] = 'nullable';
+                }
+
+                if (($cf['type'] ?? '') === 'select' && ! empty($cf['options'])) {
+                    $options = array_map('trim', explode(',', $cf['options']));
+                    $fieldRules[] = \Illuminate\Validation\Rule::in($options);
+                } elseif (($cf['type'] ?? '') === 'number') {
+                    $fieldRules[] = 'numeric';
+                } else {
+                    $fieldRules[] = 'string';
+                }
+
+                $rules[$fieldRuleKey] = $fieldRules;
+            }
         }
 
         $validated = $request->validate($rules);
@@ -165,46 +216,155 @@ class StoreController extends Controller
             return back()->withErrors(['payment_method' => __('Ce moyen de paiement n\'est pas disponible pour ce type de produit.')])->withInput();
         }
 
-        $receiptPath = null;
         $shippingCost = $product->isPhysical() ? (float) StoreSetting::get('shipping_fee', '7.00') : 0.00;
         $totalAmount = (float) $product->price + $shippingCost;
 
-        // Generate tracking code
-        $trackingCode = 'ORD-' . strtoupper(Str::random(6));
+        // Double-click & Idempotency check: prevent duplicate orders within 45s window
+        $cleanPhone = self::normalizePhone($validated['customer_phone']);
+        $existingOrder = Order::where(function ($q) use ($validated, $cleanPhone) {
+                $q->where('customer_phone', $validated['customer_phone'])
+                  ->orWhere('customer_phone', $cleanPhone);
+            })
+            ->where('total_amount', $totalAmount)
+            ->where('created_at', '>=', now()->subSeconds(45))
+            ->whereHas('items', fn ($q) => $q->where('product_id', $product->id))
+            ->latest()
+            ->first();
 
-        // Create Order
-        $order = Order::create([
-            'tracking_code' => $trackingCode,
-            'type' => $product->type,
-            'customer_name' => $validated['customer_name'],
-            'customer_phone' => $validated['customer_phone'],
-            'customer_email' => $validated['customer_email'] ?? null,
-            'wilaya' => $validated['wilaya'] ?? null,
-            'delegation' => $validated['delegation'] ?? null,
-            'address' => $validated['address'] ?? null,
-            'order_notes' => $validated['order_notes'] ?? null,
-            'subtotal' => $product->price,
-            'shipping_cost' => $shippingCost,
-            'total_amount' => $totalAmount,
-            'payment_method' => $validated['payment_method'],
-            'payment_receipt_path' => $receiptPath,
-            'payment_status' => $receiptPath ? 'uploaded' : 'pending', // 'uploaded' = receipt sent, admin must verify
-            'status' => 'pending_payment',
-        ]);
+        if ($existingOrder) {
+            session()->put('verified_tracking_' . $existingOrder->tracking_code, true);
 
-        // Create Order Item
-        OrderItem::create([
-            'order_id' => $order->id,
-            'product_id' => $product->id,
-            'product_title' => $product->title,
-            'product_type' => $product->type,
-            'price' => $product->price,
-            'quantity' => 1,
-            'total' => $product->price,
-        ]);
+            return redirect()->route('order.track', ['code' => $existingOrder->tracking_code])
+                ->with('success', __('Votre commande a été enregistrée avec succès !'));
+        }
+
+        // Execute stock validation, pessimistic locking, and order creation inside an atomic transaction
+        $order = DB::transaction(function () use ($product, $validated, $shippingCost, $totalAmount, $request) {
+            $lockedProduct = Product::where('id', $product->id)->lockForUpdate()->firstOrFail();
+
+            // Enforce stock constraints
+            if ($lockedProduct->isPhysical()) {
+                if ((int) $lockedProduct->stock_quantity <= 0) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'stock' => __('Ce produit est actuellement en rupture de stock.'),
+                    ]);
+                }
+                $lockedProduct->decrement('stock_quantity', 1);
+            } elseif ($lockedProduct->isDigital()) {
+                if ($lockedProduct->stock_quantity !== null) {
+                    if ((int) $lockedProduct->stock_quantity <= 0) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'stock' => __('Ce produit est actuellement en rupture de stock.'),
+                        ]);
+                    }
+                    $lockedProduct->decrement('stock_quantity', 1);
+                }
+            }
+
+            // Snapshot custom fields
+            $orderCustomFields = [];
+            if (! empty($lockedProduct->custom_fields) && is_array($lockedProduct->custom_fields)) {
+                $submittedFields = $request->input('custom_fields', []);
+                foreach ($lockedProduct->custom_fields as $cf) {
+                    $k = $cf['key'] ?? '';
+                    if ($k && isset($submittedFields[$k]) && $submittedFields[$k] !== '') {
+                        $orderCustomFields[] = [
+                            'key' => $k,
+                            'label' => $cf['label'] ?? $k,
+                            'value' => $submittedFields[$k],
+                            'type' => $cf['type'] ?? 'text',
+                        ];
+                    }
+                }
+            }
+
+            // Generate unique collision-proof tracking code
+            do {
+                $trackingCode = 'ORD-' . strtoupper(Str::random(8));
+            } while (Order::where('tracking_code', $trackingCode)->exists());
+
+            // Create Order
+            $order = Order::create([
+                'tracking_code' => $trackingCode,
+                'type' => $lockedProduct->type,
+                'customer_name' => $validated['customer_name'],
+                'customer_phone' => $validated['customer_phone'],
+                'customer_email' => $validated['customer_email'] ?? null,
+                'wilaya' => $validated['wilaya'] ?? null,
+                'delegation' => $validated['delegation'] ?? null,
+                'address' => $validated['address'] ?? null,
+                'order_notes' => $validated['order_notes'] ?? null,
+                'custom_fields' => ! empty($orderCustomFields) ? $orderCustomFields : null,
+                'subtotal' => $lockedProduct->price,
+                'shipping_cost' => $shippingCost,
+                'total_amount' => $totalAmount,
+                'payment_method' => $validated['payment_method'],
+                'payment_receipt_path' => null,
+                'payment_status' => 'pending',
+                'status' => 'pending_payment',
+            ]);
+
+            // Create Order Item
+            OrderItem::create([
+                'order_id' => $order->id,
+                'product_id' => $lockedProduct->id,
+                'product_title' => $lockedProduct->title,
+                'product_type' => $lockedProduct->type,
+                'price' => $lockedProduct->price,
+                'quantity' => 1,
+                'total' => $lockedProduct->price,
+            ]);
+
+            return $order;
+        }, 3);
+
+        session()->put('verified_tracking_' . $order->tracking_code, true);
 
         return redirect()->route('order.track', ['code' => $order->tracking_code])
             ->with('success', __('Votre commande a été enregistrée avec succès !'));
+    }
+
+    /**
+     * Normalize phone numbers to Tunisian digits for consistent comparison.
+     */
+    public static function normalizePhone(?string $phone): string
+    {
+        if (empty($phone)) {
+            return '';
+        }
+
+        $digits = preg_replace('/[^0-9]/', '', $phone);
+
+        if (str_starts_with($digits, '00216')) {
+            $digits = substr($digits, 5);
+        } elseif (str_starts_with($digits, '216') && strlen($digits) === 11) {
+            $digits = substr($digits, 3);
+        }
+
+        return $digits;
+    }
+
+    /**
+     * Check if an input phone matches the order customer phone.
+     */
+    public static function phonesMatch(?string $orderPhone, ?string $inputPhone): bool
+    {
+        $cleanOrder = self::normalizePhone($orderPhone);
+        $cleanInput = self::normalizePhone($inputPhone);
+
+        if (empty($cleanOrder) || empty($cleanInput)) {
+            return false;
+        }
+
+        if ($cleanOrder === $cleanInput) {
+            return true;
+        }
+
+        if (strlen($cleanInput) >= 8 && strlen($cleanOrder) >= 8) {
+            return substr($cleanInput, -8) === substr($cleanOrder, -8);
+        }
+
+        return false;
     }
 
     /**
@@ -213,25 +373,151 @@ class StoreController extends Controller
     public function track(Request $request, ?string $code = null)
     {
         $rawCode = $code ?? $request->query('code', '');
-        $trackingCode = !empty($rawCode) ? substr(trim($rawCode), 0, 50) : null;
+        $trackingCode = !empty($rawCode) ? strtoupper(substr(trim($rawCode), 0, 50)) : null;
         $order = null;
+        $isVerified = false;
+        $verificationError = null;
 
         if ($trackingCode) {
             $order = Order::with('items')->where('tracking_code', $trackingCode)->first();
         }
 
-        $paymentMethod = null;
         if ($order) {
-            $paymentMethod = PaymentMethod::where('code', $order->payment_method)->first();
+            $isAdmin = auth()->check() && (
+                (bool) (auth()->user()->is_admin ?? false)
+                || in_array(auth()->user()->email ?? '', (array) config('app.admin_emails', []), true)
+            );
+            $isSessionVerified = session()->get('verified_tracking_' . $order->tracking_code) === true;
+
+            if ($isAdmin || $isSessionVerified) {
+                $isVerified = true;
+            } elseif ($request->filled('phone')) {
+                $throttleKey = 'verify_phone:' . $order->tracking_code . ':' . $request->ip();
+
+                if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+                    $seconds = RateLimiter::availableIn($throttleKey);
+                    $verificationError = __('Trop de tentatives de vérification. Veuillez réessayer dans :minutes minutes.', [
+                        'minutes' => ceil($seconds / 60),
+                    ]);
+                } elseif (self::phonesMatch($order->customer_phone, (string) $request->input('phone'))) {
+                    RateLimiter::clear($throttleKey);
+                    session()->put('verified_tracking_' . $order->tracking_code, true);
+                    $isVerified = true;
+                } else {
+                    RateLimiter::hit($throttleKey, 900);
+                    $verificationError = __('Le numéro de téléphone ne correspond pas à cette commande.');
+                }
+            }
         }
 
+        // Server-side redaction if unverified
+        $digitalCredentials = null;
+        $receiptUrl = null;
+        $hasReceipt = false;
+        if ($order) {
+            $hasReceipt = !empty($order->payment_receipt_path);
+            if ($isVerified) {
+                $digitalCredentials = $order->digital_credentials;
+                if ($hasReceipt) {
+                    $receiptUrl = route('order.receipt', ['order' => $order->tracking_code]);
+                }
+            } else {
+                // Redact sensitive credentials and receipts server-side
+                $order->digital_credentials = null;
+                $order->payment_receipt_path = null;
+            }
+        }
+
+        $paymentMethod = $order ? PaymentMethod::where('code', $order->payment_method)->first() : null;
         $storeName = StoreSetting::get('store_name', 'Spons Store');
         $primaryColor = StoreSetting::get('primary_color', '#10b981');
         $whatsapp = StoreSetting::get('whatsapp_number', '21629888999');
         $announcement = StoreSetting::get('announcement_bar');
         $pixelId = StoreSetting::get('facebook_pixel_id', '');
 
-        return view('store.track', compact('order', 'trackingCode', 'paymentMethod', 'storeName', 'primaryColor', 'whatsapp', 'announcement', 'pixelId'));
+        return view('store.track', compact(
+            'order',
+            'trackingCode',
+            'paymentMethod',
+            'isVerified',
+            'verificationError',
+            'hasReceipt',
+            'digitalCredentials',
+            'receiptUrl',
+            'storeName',
+            'primaryColor',
+            'whatsapp',
+            'announcement',
+            'pixelId'
+        ));
+    }
+
+    /**
+     * Show track alias
+     */
+    public function showTrack(Request $request, string $code)
+    {
+        return $this->track($request, $code);
+    }
+
+    /**
+     * Verify customer phone for order dual-factor tracking
+     */
+    public function verifyPhone(Request $request)
+    {
+        $request->validate([
+            'tracking_code' => 'required|string|max:50',
+            'phone' => 'required|string|max:30',
+        ]);
+
+        $trackingCode = strtoupper(substr(trim($request->input('tracking_code')), 0, 50));
+        $order = Order::where('tracking_code', $trackingCode)->first();
+
+        if (! $order) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => __('Commande introuvable.')], 404);
+            }
+            return back()->with('verification_error', __('Commande introuvable.'));
+        }
+
+        $throttleKey = 'verify_phone:' . $order->tracking_code . ':' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            $message = __('Trop de tentatives de vérification. Veuillez réessayer dans :minutes minutes.', [
+                'minutes' => ceil($seconds / 60),
+            ]);
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => $message], 429);
+            }
+            return back()->with('verification_error', $message);
+        }
+
+        if (self::phonesMatch($order->customer_phone, (string) $request->input('phone'))) {
+            RateLimiter::clear($throttleKey);
+            session()->put('verified_tracking_' . $order->tracking_code, true);
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => __('Vérification réussie.'),
+                    'redirect' => route('order.track', ['code' => $order->tracking_code]),
+                ]);
+            }
+
+            return redirect()->route('order.track', ['code' => $order->tracking_code])
+                ->with('success', __('Vérification réussie. Votre commande est déverrouillée.'));
+        }
+
+        RateLimiter::hit($throttleKey, 900);
+        $message = __('Le numéro de téléphone ne correspond pas à cette commande.');
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['message' => $message], 422);
+        }
+
+        return back()->with('verification_error', $message);
     }
 
     /**
@@ -248,6 +534,29 @@ class StoreController extends Controller
             return back()->with('error', __('order_already_closed'));
         }
 
+        if ($order->payment_method === 'cod') {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => __('Le téléversement de reçu n\'est pas requis pour le paiement à la livraison.')], 422);
+            }
+            return back()->with('error', __('Le téléversement de reçu n\'est pas requis pour le paiement à la livraison.'));
+        }
+
+        if ($order->payment_status === 'verified') {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => __('Votre paiement a déjà été validé par l\'administration.')], 422);
+            }
+            return back()->with('error', __('Votre paiement a déjà été validé par l\'administration.'));
+        }
+
+        // Overwrite IDOR Protection: Reject replacement if status is verified or review is pending (Fixes SEC-02)
+        // Allow only if empty or previous receipt was rejected (payment_status === 'failed') (Fixes F-09)
+        if (!empty($order->payment_receipt_path) && $order->payment_status !== 'failed') {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => __('Un reçu a déjà été envoyé et est en cours d\'examen par notre équipe.')], 422);
+            }
+            return back()->with('error', __('Un reçu a déjà été envoyé et est en cours d\'examen par notre équipe.'));
+        }
+
         $request->validate([
             'payment_receipt' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
             'cf-turnstile-response' => [
@@ -257,24 +566,33 @@ class StoreController extends Controller
         ]);
 
         if ($request->hasFile('payment_receipt')) {
-            if ($order->payment_receipt_path && Storage::disk('public')->exists($order->payment_receipt_path)) {
-                Storage::disk('public')->delete($order->payment_receipt_path);
+            // Delete old file if present
+            if ($order->payment_receipt_path) {
+                if (Storage::disk('local')->exists($order->payment_receipt_path)) {
+                    Storage::disk('local')->delete($order->payment_receipt_path);
+                }
+                if (Storage::disk('public')->exists($order->payment_receipt_path)) {
+                    Storage::disk('public')->delete($order->payment_receipt_path);
+                }
             }
 
             $file = $request->file('payment_receipt');
             $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
             $extension = strtolower($file->guessExtension() ?: 'jpg');
-            if (! in_array($extension, $allowedExtensions)) {
+            if (! in_array($extension, $allowedExtensions, true)) {
                 $extension = 'jpg';
             }
 
             $filename = 'receipt_' . time() . '_' . Str::random(16) . '.' . $extension;
-            $path = $file->storeAs('receipts', $filename, 'public');
+            $path = $file->storeAs('receipts', $filename, 'local');
 
             $order->update([
                 'payment_receipt_path' => $path,
+                'payment_status' => 'uploaded',
                 'status' => $order->status === 'pending_payment' ? 'processing' : $order->status,
             ]);
+
+            session()->put('verified_tracking_' . $order->tracking_code, true);
         }
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -285,6 +603,65 @@ class StoreController extends Controller
         }
 
         return back()->with('success', __('Votre reçu a été téléversé avec succès ! Notre équipe vérifie le paiement.'));
+    }
+
+    /**
+     * Stream receipt securely for phone-verified customer
+     */
+    public function streamCustomerReceipt(Request $request, Order $order)
+    {
+        $isVerified = session()->get('verified_tracking_' . $order->tracking_code) === true
+            || (auth()->check() && (
+                (bool) (auth()->user()->is_admin ?? false)
+                || in_array(auth()->user()->email ?? '', (array) config('app.admin_emails', []), true)
+            ));
+
+        if (! $isVerified) {
+            abort(403, __('Accès non autorisé.'));
+        }
+
+        if (empty($order->payment_receipt_path)) {
+            abort(404, __('Reçu introuvable.'));
+        }
+
+        $disk = Storage::disk('local')->exists($order->payment_receipt_path)
+            ? Storage::disk('local')
+            : (Storage::disk('public')->exists($order->payment_receipt_path) ? Storage::disk('public') : null);
+
+        if (! $disk) {
+            abort(404, __('Reçu introuvable.'));
+        }
+
+        return $disk->response($order->payment_receipt_path);
+    }
+
+    /**
+     * Stream receipt securely for authenticated administrator
+     */
+    public function streamAdminReceipt(Request $request, Order $order)
+    {
+        $isAdmin = auth()->check() && (
+            (bool) (auth()->user()->is_admin ?? false)
+            || in_array(auth()->user()->email ?? '', (array) config('app.admin_emails', []), true)
+        );
+
+        if (! $isAdmin) {
+            abort(403, 'Accès non autorisé.');
+        }
+
+        if (empty($order->payment_receipt_path)) {
+            abort(404, 'Reçu introuvable.');
+        }
+
+        $disk = Storage::disk('local')->exists($order->payment_receipt_path)
+            ? Storage::disk('local')
+            : (Storage::disk('public')->exists($order->payment_receipt_path) ? Storage::disk('public') : null);
+
+        if (! $disk) {
+            abort(404, 'Reçu introuvable.');
+        }
+
+        return $disk->response($order->payment_receipt_path);
     }
 
     /**

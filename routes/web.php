@@ -16,10 +16,22 @@ Route::post('/p/{slug}/checkout', [StoreController::class, 'checkout'])
     ->name('product.checkout')
     ->middleware('throttle:5,1'); // 5 orders/min per IP
 
-// Order Tracking & Receipt Upload
+// Order Tracking, Dual-Factor Phone Verification & Secure Receipt Streaming
 Route::get('/track/{code?}', [StoreController::class, 'track'])
     ->name('order.track')
     ->middleware('throttle:30,1'); // Max 30 track requests/min per IP to prevent brute-forcing
+
+Route::post('/track/verify-phone', [StoreController::class, 'verifyPhone'])
+    ->name('order.track.verify_phone')
+    ->middleware('throttle:60,1');
+
+Route::get('/track/{order:tracking_code}/receipt', [StoreController::class, 'streamCustomerReceipt'])
+    ->name('order.receipt')
+    ->middleware('throttle:30,1');
+
+Route::get('/admin/orders/{order}/receipt', [StoreController::class, 'streamAdminReceipt'])
+    ->name('admin.orders.receipt')
+    ->middleware('web');
 
 Route::post('/track/{code}/receipt', [StoreController::class, 'uploadReceipt'])
     ->name('order.receipt.upload')

@@ -212,7 +212,10 @@
                     {{ __('order_now') }}
                 </div>
 
-                <form action="{{ route('product.checkout', $product->slug) }}" method="POST" enctype="multipart/form-data" class="space-y-4 sm:space-y-5 pt-1.5 sm:pt-2">
+                <form action="{{ route('product.checkout', $product->slug) }}" method="POST" enctype="multipart/form-data"
+                      x-data="{ isSubmitting: false }"
+                      @submit="if(isSubmitting) { $event.preventDefault(); return; } isSubmitting = true"
+                      class="space-y-4 sm:space-y-5 pt-1.5 sm:pt-2">
                     @csrf
 
                     @if ($errors->any())
@@ -258,6 +261,66 @@
                                    class="w-full px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand focus:border-brand transition box-border">
                         </div>
                     </div>
+
+                    <!-- Dynamic Custom Fields (Configured by Merchant) -->
+                    @if(!empty($product->custom_fields) && is_array($product->custom_fields))
+                        <div class="space-y-3 sm:space-y-4 pt-2 border-t border-gray-100">
+                            <h3 class="text-xs sm:text-sm font-bold text-gray-900 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px] text-emerald-600">tune</span>
+                                <span>{{ __('Informations Complémentaires') }}</span>
+                            </h3>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                @foreach($product->custom_fields as $cf)
+                                    @php
+                                        $cfKey = $cf['key'] ?? '';
+                                        $cfLabel = $cf['label'] ?? $cfKey;
+                                        $cfType = $cf['type'] ?? 'text';
+                                        $cfRequired = !empty($cf['is_required']);
+                                        $cfPlaceholder = $cf['placeholder'] ?? '';
+                                        $cfOptions = array_filter(array_map('trim', explode(',', $cf['options'] ?? '')));
+                                    @endphp
+                                    @if($cfKey)
+                                        <div class="{{ $cfType === 'textarea' ? 'sm:col-span-2' : '' }}">
+                                            <label class="block text-[11px] sm:text-xs font-bold text-gray-700 mb-1">
+                                                {{ $cfLabel }} {{ $cfRequired ? '*' : '' }}
+                                            </label>
+
+                                            @if($cfType === 'select')
+                                                <select name="custom_fields[{{ $cfKey }}]" {{ $cfRequired ? 'required' : '' }}
+                                                        class="w-full px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand focus:border-brand transition bg-white box-border">
+                                                    <option value="">-- {{ __('Choisir...') }} --</option>
+                                                    @foreach($cfOptions as $opt)
+                                                        <option value="{{ $opt }}" {{ old('custom_fields.' . $cfKey) === $opt ? 'selected' : '' }}>
+                                                            {{ $opt }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            @elseif($cfType === 'textarea')
+                                                <textarea name="custom_fields[{{ $cfKey }}]" rows="2" {{ $cfRequired ? 'required' : '' }}
+                                                          placeholder="{{ $cfPlaceholder }}"
+                                                          class="w-full px-3 sm:px-3.5 py-2 text-xs sm:text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand focus:border-brand transition box-border">{{ old('custom_fields.' . $cfKey) }}</textarea>
+                                            @elseif($cfType === 'number')
+                                                <input type="number" name="custom_fields[{{ $cfKey }}]" {{ $cfRequired ? 'required' : '' }}
+                                                       value="{{ old('custom_fields.' . $cfKey) }}"
+                                                       placeholder="{{ $cfPlaceholder }}"
+                                                       class="w-full px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand focus:border-brand transition box-border">
+                                            @else
+                                                <input type="text" name="custom_fields[{{ $cfKey }}]" {{ $cfRequired ? 'required' : '' }}
+                                                       value="{{ old('custom_fields.' . $cfKey) }}"
+                                                       placeholder="{{ $cfPlaceholder }}"
+                                                       class="w-full px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand focus:border-brand transition box-border">
+                                            @endif
+
+                                            @error('custom_fields.' . $cfKey)
+                                                <p class="text-rose-600 text-[11px] mt-1 font-semibold">{{ $message }}</p>
+                                            @enderror
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     <!-- Step 2: Shipping (Physical Product) -->
                     @if($product->isPhysical())
@@ -404,11 +467,26 @@
                         <!-- Cloudflare Turnstile Captcha -->
                         <x-turnstile action="checkout" />
 
-                        <button type="submit"
-                                class="w-full py-3.5 sm:py-4 px-4 sm:px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base rounded-xl shadow-md hover:shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-2">
-                            <span>{{ __('confirm_order') }}</span>
-                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-                        </button>
+                        @if($product->isOutOfStock())
+                            <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2 text-rose-700 text-xs font-bold">
+                                <span class="material-symbols-outlined text-[18px]">block</span>
+                                <span>{{ __('Ce produit est actuellement en rupture de stock.') }}</span>
+                            </div>
+
+                            <button type="button" disabled
+                                    class="w-full py-3.5 sm:py-4 px-4 sm:px-6 bg-gray-400 text-white font-extrabold text-sm sm:text-base rounded-xl cursor-not-allowed flex items-center justify-center gap-2">
+                                <span>{{ __('Produit Épuisé') }}</span>
+                            </button>
+                        @else
+                            <button type="submit"
+                                    :disabled="isSubmitting"
+                                    :class="isSubmitting ? 'opacity-75 cursor-wait' : ''"
+                                    class="w-full py-3.5 sm:py-4 px-4 sm:px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base rounded-xl shadow-md hover:shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                                <span x-show="!isSubmitting">{{ __('confirm_order') }}</span>
+                                <span x-show="isSubmitting" class="material-symbols-outlined animate-spin text-[20px]" x-cloak>progress_activity</span>
+                                <span class="material-symbols-outlined text-[18px]" x-show="!isSubmitting">arrow_forward</span>
+                            </button>
+                        @endif
                     </div>
                 </form>
             </div>
