@@ -63,4 +63,30 @@ class SystemUpdatesTest extends TestCase
             ->callAction('refresh')
             ->assertHasNoErrors();
     }
+
+    public function test_system_updates_can_generate_and_download_markdown_report(): void
+    {
+        $admin = User::first();
+
+        $component = Livewire::actingAs($admin)
+            ->test(SystemUpdates::class);
+
+        /** @var SystemUpdates $instance */
+        $instance = $component->instance();
+        $response = $instance->downloadMarkdownReport();
+
+        $this->assertInstanceOf(\Symfony\Component\HttpFoundation\StreamedResponse::class, $response);
+        $this->assertEquals('text/markdown; charset=UTF-8', $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('RAPPORT_MISES_A_JOUR_', (string) $response->headers->get('Content-Disposition'));
+
+        ob_start();
+        $response->sendContent();
+        $content = ob_get_clean();
+
+        $this->assertStringContainsString('# 📦 Rapport des Mises à Jour & Déploiements - Spons Store', $content);
+        $this->assertStringContainsString('Informations Système & Environnement', $content);
+        $this->assertStringContainsString('Synthèse des Déploiements', $content);
+        $this->assertStringContainsString('Protocole de Déploiement & Vérification', $content);
+    }
 }
+
