@@ -242,6 +242,9 @@ class StoreController extends Controller
         $order = Order::where('tracking_code', substr(trim($code), 0, 50))->firstOrFail();
 
         if (in_array($order->status, ['delivered', 'cancelled'])) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => __('order_already_closed')], 422);
+            }
             return back()->with('error', __('order_already_closed'));
         }
 
@@ -271,6 +274,13 @@ class StoreController extends Controller
             $order->update([
                 'payment_receipt_path' => $path,
                 'status' => $order->status === 'pending_payment' ? 'processing' : $order->status,
+            ]);
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => __('Votre reçu a été téléversé avec succès ! Notre équipe vérifie le paiement.'),
             ]);
         }
 

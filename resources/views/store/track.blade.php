@@ -280,23 +280,100 @@
                                      fileSize: '',
                                      isDragging: false,
                                      isUploading: false,
+                                     uploadError: null,
+                                     inMemoryBlob: null,
                                      handleFile(event) {
                                          const file = event.target.files ? event.target.files[0] : null;
                                          if (!file) return;
                                          this.fileName = file.name;
                                          this.fileSize = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+                                         this.uploadError = null;
+
+                                         // 1. Data URL for immediate responsive preview
                                          const reader = new FileReader();
                                          reader.onload = (e) => {
                                              this.imagePreview = e.target.result;
                                          };
                                          reader.readAsDataURL(file);
+
+                                         // 2. In-memory Blob: detaches file from disk to permanently prevent ERR_UPLOAD_FILE_CHANGED
+                                         const bufferReader = new FileReader();
+                                         bufferReader.onload = (e) => {
+                                             try {
+                                                 this.inMemoryBlob = new Blob([e.target.result], { type: file.type || 'image/jpeg' });
+                                             } catch (err) {
+                                                 this.inMemoryBlob = null;
+                                             }
+                                         };
+                                         bufferReader.readAsArrayBuffer(file);
                                      },
                                      clearFile() {
                                          this.imagePreview = null;
                                          this.fileName = '';
                                          this.fileSize = '';
+                                         this.inMemoryBlob = null;
+                                         this.uploadError = null;
                                          if (this.$refs.fileInput) {
                                              this.$refs.fileInput.value = '';
+                                         }
+                                     },
+                                     async submitReceipt() {
+                                         if (!this.imagePreview) {
+                                             this.uploadError = 'Veuillez d\'abord sélectionner une image.';
+                                             return;
+                                         }
+
+                                         this.isUploading = true;
+                                         this.uploadError = null;
+
+                                         const formData = new FormData();
+                                         const csrfToken = document.querySelector('input[name=\"_token\"]')?.value;
+                                         if (csrfToken) {
+                                             formData.append('_token', csrfToken);
+                                         }
+
+                                         // Use in-memory Blob to completely bypass Chromium disk checks
+                                         if (this.inMemoryBlob) {
+                                             formData.append('payment_receipt', this.inMemoryBlob, this.fileName || 'receipt.jpg');
+                                         } else if (this.$refs.fileInput && this.$refs.fileInput.files && this.$refs.fileInput.files[0]) {
+                                             formData.append('payment_receipt', this.$refs.fileInput.files[0]);
+                                         } else {
+                                             this.uploadError = 'Fichier introuvable. Veuillez sélectionner à nouveau votre reçu.';
+                                             this.isUploading = false;
+                                             return;
+                                         }
+
+                                         const turnstileEl = document.querySelector('[name=\"cf-turnstile-response\"]');
+                                         if (turnstileEl && turnstileEl.value) {
+                                             formData.append('cf-turnstile-response', turnstileEl.value);
+                                         }
+
+                                         try {
+                                             const res = await fetch('{{ route('order.receipt.upload', $order->tracking_code) }}', {
+                                                 method: 'POST',
+                                                 body: formData,
+                                                 headers: {
+                                                     'X-Requested-With': 'XMLHttpRequest',
+                                                     'Accept': 'application/json'
+                                                 }
+                                             });
+
+                                             if (res.ok) {
+                                                 window.location.reload();
+                                             } else {
+                                                 const data = await res.json().catch(() => ({}));
+                                                 this.uploadError = data.message || (data.errors ? Object.values(data.errors).flat().join(' ') : 'Erreur lors de l\'envoi du reçu.');
+                                                 this.isUploading = false;
+                                             }
+                                         } catch (err) {
+                                             console.error('Fetch error:', err);
+                                             // Fallback to standard form submit if fetch network fails
+                                             if (this.$refs.receiptForm) {
+                                                 this.$refs.receiptForm.submit();
+                                             } else {
+                                                 this.uploadError = 'Erreur réseau. Veuillez réessayer ou vérifier votre connexion.';
+                                                 this.isUploading = false;
+                                             }
                                          }
                                      }
                                  }">
@@ -330,7 +407,8 @@
                                 <form action="{{ route('order.receipt.upload', $order->tracking_code) }}"
                                       method="POST"
                                       enctype="multipart/form-data"
-                                      @submit="isUploading = true"
+                                      x-ref="receiptForm"
+                                      @submit.prevent="submitReceipt()"
                                       class="space-y-3 pt-1">
                                     @csrf
 
@@ -339,7 +417,6 @@
                                            id="receipt_file_input"
                                            name="payment_receipt"
                                            x-ref="fileInput"
-                                           required
                                            accept="image/*"
                                            class="sr-only"
                                            @change="handleFile($event)">
@@ -412,11 +489,19 @@
                                         </div>
                                     </div>
 
+                                    <!-- Upload Error Alert -->
+                                    <div x-show="uploadError"
+                                         x-cloak
+                                         class="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px] shrink-0">error</span>
+                                        <span x-text="uploadError"></span>
+                                    </div>
+
                                     <x-turnstile action="receipt-upload" />
 
                                     <button type="submit"
-                                            :disabled="isUploading"
-                                            class="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-xs transition-all duration-200 flex items-center justify-center gap-2 active:scale-95">
+                                            :disabled="isUploading || !imagePreview"
+                                            class="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 disabled:opacity-60 text-white font-bold text-xs rounded-xl shadow-xs transition-all duration-200 flex items-center justify-center gap-2 active:scale-95">
                                         <span x-show="!isUploading" class="material-symbols-outlined text-[18px]">upload</span>
                                         <svg x-show="isUploading" x-cloak class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

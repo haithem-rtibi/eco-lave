@@ -46,8 +46,8 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(event.request.url);
 
-    // Skip admin or API paths from caching
-    if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/livewire')) {
+    // Skip admin, livewire, order tracking, and checkout paths from caching
+    if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/livewire') || url.pathname.startsWith('/track')) {
         return;
     }
 

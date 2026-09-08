@@ -12,8 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->foreignId('category_id')->nullable()->after('type')->constrained('categories')->nullOnDelete();
-            $table->foreignId('subcategory_id')->nullable()->after('category_id')->constrained('categories')->nullOnDelete();
+            if (!Schema::hasColumn('products', 'category_id')) {
+                $table->foreignId('category_id')->nullable()->after('type')->constrained('categories')->nullOnDelete();
+            }
+            if (!Schema::hasColumn('products', 'subcategory_id')) {
+                $table->foreignId('subcategory_id')->nullable()->after('category_id')->constrained('categories')->nullOnDelete();
+            }
         });
     }
 
@@ -23,9 +27,18 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->dropForeign(['subcategory_id']);
-            $table->dropForeign(['category_id']);
-            $table->dropColumn(['category_id', 'subcategory_id']);
+            if (Schema::hasColumn('products', 'subcategory_id')) {
+                try {
+                    $table->dropForeign(['subcategory_id']);
+                } catch (\Throwable $e) {}
+                $table->dropColumn('subcategory_id');
+            }
+            if (Schema::hasColumn('products', 'category_id')) {
+                try {
+                    $table->dropForeign(['category_id']);
+                } catch (\Throwable $e) {}
+                $table->dropColumn('category_id');
+            }
         });
     }
 };
