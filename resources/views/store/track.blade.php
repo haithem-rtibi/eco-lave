@@ -125,27 +125,63 @@
 
                 <!-- Digital Delivered Account Box (Stitch Screen 4 Dark Box) -->
                 @if($order->isDigital() && $order->status === 'delivered' && !empty($order->digital_credentials))
-                    <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md space-y-3 border border-emerald-500/30 relative overflow-hidden"
-                         x-data="{ copiedCreds: false }">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 font-bold text-sm sm:text-base text-emerald-400">
-                                <span class="material-symbols-outlined text-[20px]">vpn_key</span>
+                    <div class="bg-slate-950 text-white rounded-2xl p-5 sm:p-6 shadow-xl space-y-3.5 border border-slate-800 relative overflow-hidden"
+                         x-data="{
+                             copiedCreds: false,
+                             copyCreds() {
+                                 const el = this.$refs.credsContent;
+                                 if (!el) return;
+                                 const text = el.innerText.trim();
+                                 if (navigator.clipboard && window.isSecureContext) {
+                                     navigator.clipboard.writeText(text).then(() => {
+                                         this.copiedCreds = true;
+                                         setTimeout(() => this.copiedCreds = false, 2500);
+                                     }).catch(() => {
+                                         this.fallbackCopy(text);
+                                     });
+                                 } else {
+                                     this.fallbackCopy(text);
+                                 }
+                             },
+                             fallbackCopy(text) {
+                                 const ta = document.createElement('textarea');
+                                 ta.value = text;
+                                 ta.style.position = 'fixed';
+                                 ta.style.left = '-9999px';
+                                 ta.style.top = '-9999px';
+                                 document.body.appendChild(ta);
+                                 ta.focus();
+                                 ta.select();
+                                 try {
+                                     document.execCommand('copy');
+                                     this.copiedCreds = true;
+                                     setTimeout(() => this.copiedCreds = false, 2500);
+                                 } catch (err) {
+                                     console.error('Failed to copy', err);
+                                 }
+                                 document.body.removeChild(ta);
+                             }
+                         }">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 font-black text-sm sm:text-base text-emerald-400">
+                                <span class="material-symbols-outlined text-[22px]">vpn_key</span>
                                 <span>{{ __('your_account_is_ready') }}</span>
                             </div>
                             <button type="button"
-                                    @click="navigator.clipboard.writeText('{{ addslashes($order->digital_credentials) }}'); copiedCreds = true; setTimeout(() => copiedCreds = false, 2000)"
-                                    class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                                    @click="copyCreds()"
+                                    class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm active:scale-95 shrink-0">
+                                <span class="material-symbols-outlined text-[15px]" x-text="copiedCreds ? 'check' : 'content_copy'">content_copy</span>
                                 <span x-show="!copiedCreds">{{ __('copy') }}</span>
                                 <span x-show="copiedCreds" x-cloak>{{ __('copied') }}</span>
                             </button>
                         </div>
-                        <p class="text-[11px] sm:text-xs text-slate-300">
+                        <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
                             {{ __('digital_creds_instruction') }}
                         </p>
-                        <div class="bg-white/10 backdrop-blur-md rounded-xl p-3.5 sm:p-4 font-mono text-xs sm:text-sm text-emerald-200 whitespace-pre-line border border-white/10 select-all break-all" dir="ltr">
-                            {{ $order->digital_credentials }}
-                        </div>
+                        <div class="rounded-xl p-4 font-mono text-xs sm:text-sm font-semibold whitespace-pre-line select-all break-all shadow-inner leading-relaxed border"
+                             style="color: #4ade80 !important; background-color: #030712 !important; border-color: #1f2937 !important;"
+                             dir="ltr"
+                             x-ref="credsContent">{{ $order->digital_credentials }}</div>
                     </div>
                 @endif
 
@@ -157,7 +193,7 @@
                             <span class="material-symbols-outlined text-emerald-700 text-[28px]">local_shipping</span>
                             <div>
                                 <h3 class="text-xs sm:text-sm font-bold text-emerald-950">{{ __('cod_title') }}</h3>
-                                <span class="text-[11px] sm:text-xs text-emerald-800 font-semibold">{{ __('order_confirmed') }} ✅</span>
+                                <span class="text-[11px] sm:text-xs text-emerald-800 font-semibold">{{ __('order_confirmed') }}</span>
                             </div>
                         </div>
                         <p class="text-xs text-emerald-900 leading-relaxed">
@@ -171,21 +207,57 @@
                 @else
                     <!-- Digital / D17 Screenshot Upload Section (Matching Stitch Screen 4) -->
                     <div class="bg-white rounded-2xl p-4 sm:p-6 border border-gray-200 space-y-4 shadow-xs"
-                         x-data="{ copiedD17: false }">
+                         x-data="{
+                             copiedD17: false,
+                             copyText(text) {
+                                 if (!text) return;
+                                 if (navigator.clipboard && window.isSecureContext) {
+                                     navigator.clipboard.writeText(text).then(() => {
+                                         this.copiedD17 = true;
+                                         setTimeout(() => this.copiedD17 = false, 2500);
+                                     }).catch(() => {
+                                         this.fallbackCopy(text);
+                                     });
+                                 } else {
+                                     this.fallbackCopy(text);
+                                 }
+                             },
+                             fallbackCopy(text) {
+                                 const ta = document.createElement('textarea');
+                                 ta.value = text;
+                                 ta.style.position = 'fixed';
+                                 ta.style.left = '-9999px';
+                                 ta.style.top = '-9999px';
+                                 document.body.appendChild(ta);
+                                 ta.focus();
+                                 ta.select();
+                                 try {
+                                     document.execCommand('copy');
+                                     this.copiedD17 = true;
+                                     setTimeout(() => this.copiedD17 = false, 2500);
+                                 } catch (err) {
+                                     console.error('Copy failed', err);
+                                 }
+                                 document.body.removeChild(ta);
+                             }
+                         }">
                         <h3 class="text-xs sm:text-sm font-bold text-gray-900 flex items-center gap-2">
                             <span class="material-symbols-outlined text-emerald-600 text-[20px]">account_balance_wallet</span>
                             <span>{{ __('payment_proof') }}</span>
                         </h3>
 
                         @if($order->payment_receipt_path)
-                            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 bg-emerald-50/60 p-3 sm:p-4 rounded-xl border border-emerald-200">
+                            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 bg-slate-900 text-white p-3.5 sm:p-4 rounded-xl border border-slate-800 shadow-sm">
                                 <img src="{{ $order->payment_receipt_url }}" alt="Reçu de paiement"
-                                     class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg border border-gray-200 shadow-xs cursor-pointer hover:scale-105 transition"
+                                     class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg border border-slate-700 shadow-xs cursor-pointer hover:scale-105 transition"
                                      onclick="window.open(this.src, '_blank')">
                                 <div class="text-xs space-y-1 text-center sm:text-left">
-                                    <span class="font-bold text-emerald-700 block">{{ __('receipt_received') }}</span>
-                                    <p class="text-gray-600 text-[11px] sm:text-xs">{{ __('receipt_under_review') }}</p>
-                                    <span class="text-[10px] text-gray-400 block">{{ __('click_image_zoom') }}</span>
+                                    <span class="font-bold text-emerald-400 flex items-center justify-center sm:justify-start gap-1">
+                                        <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                                        <span>{{ __('receipt_received') }}</span>
+                                    </span>
+                                    <p class="text-slate-300 text-[11px] sm:text-xs leading-relaxed">{{ __('receipt_under_review') }}</p>
+                                    <span class="text-[10px] text-slate-400 block">{{ __('click_image_zoom') }}</span>
                                 </div>
                             </div>
                         @else
@@ -208,9 +280,9 @@
                                             @endif
                                         </div>
                                         <button type="button"
-                                                @click="navigator.clipboard.writeText('{{ $paymentMethod->account_number }}'); copiedD17 = true; setTimeout(() => copiedD17 = false, 2000)"
-                                                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shrink-0">
-                                            <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                                                @click="copyText('{{ addslashes($paymentMethod->account_number) }}')"
+                                                class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 active:scale-95 shadow-xs">
+                                            <span class="material-symbols-outlined text-[15px]" x-text="copiedD17 ? 'check' : 'content_copy'">content_copy</span>
                                             <span x-show="!copiedD17">{{ __('copy') }}</span>
                                             <span x-show="copiedD17" x-cloak>{{ __('copied') }}</span>
                                         </button>

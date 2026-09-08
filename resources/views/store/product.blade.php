@@ -366,8 +366,8 @@
                                             @endif
                                         </div>
                                         <button type="button" @click="copyToClipboard('{{ $method->account_number }}')"
-                                                class="w-full sm:w-auto px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-center shrink-0 flex items-center justify-center gap-1">
-                                            <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                                                class="w-full sm:w-auto px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-center shrink-0 flex items-center justify-center gap-1 active:scale-95">
+                                            <span class="material-symbols-outlined text-[14px]" x-text="copied ? 'check' : 'content_copy'">content_copy</span>
                                             <span x-show="!copied">{{ __('copy') }}</span>
                                             <span x-show="copied" x-cloak>{{ __('copied') }}</span>
                                         </button>
