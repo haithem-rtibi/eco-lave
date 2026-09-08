@@ -274,109 +274,7 @@
                             </div>
                         @else
                             <div class="p-3.5 sm:p-5 bg-slate-50 rounded-2xl border border-gray-200 space-y-3.5"
-                                 x-data="{
-                                     imagePreview: null,
-                                     fileName: '',
-                                     fileSize: '',
-                                     isDragging: false,
-                                     isUploading: false,
-                                     uploadError: null,
-                                     inMemoryBlob: null,
-                                     handleFile(event) {
-                                         const file = event.target.files ? event.target.files[0] : null;
-                                         if (!file) return;
-                                         this.fileName = file.name;
-                                         this.fileSize = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-                                         this.uploadError = null;
-
-                                         // 1. Data URL for immediate responsive preview
-                                         const reader = new FileReader();
-                                         reader.onload = (e) => {
-                                             this.imagePreview = e.target.result;
-                                         };
-                                         reader.readAsDataURL(file);
-
-                                         // 2. In-memory Blob: detaches file from disk to permanently prevent ERR_UPLOAD_FILE_CHANGED
-                                         const bufferReader = new FileReader();
-                                         bufferReader.onload = (e) => {
-                                             try {
-                                                 this.inMemoryBlob = new Blob([e.target.result], { type: file.type || 'image/jpeg' });
-                                             } catch (err) {
-                                                 this.inMemoryBlob = null;
-                                             }
-                                         };
-                                         bufferReader.readAsArrayBuffer(file);
-                                     },
-                                     clearFile() {
-                                         this.imagePreview = null;
-                                         this.fileName = '';
-                                         this.fileSize = '';
-                                         this.inMemoryBlob = null;
-                                         this.uploadError = null;
-                                         if (this.$refs.fileInput) {
-                                             this.$refs.fileInput.value = '';
-                                         }
-                                     },
-                                     async submitReceipt() {
-                                         if (!this.imagePreview) {
-                                             this.uploadError = 'Veuillez d\'abord sélectionner une image.';
-                                             return;
-                                         }
-
-                                         this.isUploading = true;
-                                         this.uploadError = null;
-
-                                         const formData = new FormData();
-                                         const csrfToken = document.querySelector('input[name=\"_token\"]')?.value;
-                                         if (csrfToken) {
-                                             formData.append('_token', csrfToken);
-                                         }
-
-                                         // Use in-memory Blob to completely bypass Chromium disk checks
-                                         if (this.inMemoryBlob) {
-                                             formData.append('payment_receipt', this.inMemoryBlob, this.fileName || 'receipt.jpg');
-                                         } else if (this.$refs.fileInput && this.$refs.fileInput.files && this.$refs.fileInput.files[0]) {
-                                             formData.append('payment_receipt', this.$refs.fileInput.files[0]);
-                                         } else {
-                                             this.uploadError = 'Fichier introuvable. Veuillez sélectionner à nouveau votre reçu.';
-                                             this.isUploading = false;
-                                             return;
-                                         }
-
-                                         const turnstileEl = document.querySelector('[name=\"cf-turnstile-response\"]');
-                                         if (turnstileEl && turnstileEl.value) {
-                                             formData.append('cf-turnstile-response', turnstileEl.value);
-                                         }
-
-                                         try {
-                                             const res = await fetch('{{ route('order.receipt.upload', $order->tracking_code) }}', {
-                                                 method: 'POST',
-                                                 body: formData,
-                                                 headers: {
-                                                     'X-Requested-With': 'XMLHttpRequest',
-                                                     'Accept': 'application/json'
-                                                 }
-                                             });
-
-                                             if (res.ok) {
-                                                 window.location.reload();
-                                             } else {
-                                                 const data = await res.json().catch(() => ({}));
-                                                 this.uploadError = data.message || (data.errors ? Object.values(data.errors).flat().join(' ') : 'Erreur lors de l\'envoi du reçu.');
-                                                 this.isUploading = false;
-                                             }
-                                         } catch (err) {
-                                             console.error('Fetch error:', err);
-                                             // Fallback to standard form submit if fetch network fails
-                                             if (this.$refs.receiptForm) {
-                                                 this.$refs.receiptForm.submit();
-                                             } else {
-                                                 this.uploadError = 'Erreur réseau. Veuillez réessayer ou vérifier votre connexion.';
-                                                 this.isUploading = false;
-                                             }
-                                         }
-                                     }
-                                 }">
+                                 x-data="receiptUploader()">
                                 <div class="flex items-start gap-2 text-xs text-gray-700">
                                     <span class="material-symbols-outlined text-amber-500 text-[18px] shrink-0 mt-0.5">info</span>
                                     <div>
@@ -576,6 +474,115 @@
 
             </div>
         </div>
+
+        <!-- Dedicated JavaScript for Receipt Upload Component -->
+        <script>
+            function receiptUploader() {
+                return {
+                    imagePreview: null,
+                    fileName: '',
+                    fileSize: '',
+                    isDragging: false,
+                    isUploading: false,
+                    uploadError: null,
+                    inMemoryBlob: null,
+                    handleFile(event) {
+                        const file = event.target.files ? event.target.files[0] : null;
+                        if (!file) return;
+                        this.fileName = file.name;
+                        this.fileSize = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+                        this.uploadError = null;
+
+                        // 1. Data URL for immediate responsive preview
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            this.imagePreview = e.target.result;
+                        };
+                        reader.readAsDataURL(file);
+
+                        // 2. In-memory Blob: detaches file from disk to permanently prevent ERR_UPLOAD_FILE_CHANGED
+                        const bufferReader = new FileReader();
+                        bufferReader.onload = (e) => {
+                            try {
+                                this.inMemoryBlob = new Blob([e.target.result], { type: file.type || 'image/jpeg' });
+                            } catch (err) {
+                                this.inMemoryBlob = null;
+                            }
+                        };
+                        bufferReader.readAsArrayBuffer(file);
+                    },
+                    clearFile() {
+                        this.imagePreview = null;
+                        this.fileName = '';
+                        this.fileSize = '';
+                        this.inMemoryBlob = null;
+                        this.uploadError = null;
+                        if (this.$refs.fileInput) {
+                            this.$refs.fileInput.value = '';
+                        }
+                    },
+                    async submitReceipt() {
+                        if (!this.imagePreview) {
+                            this.uploadError = 'Veuillez d\'abord sélectionner une image.';
+                            return;
+                        }
+
+                        this.isUploading = true;
+                        this.uploadError = null;
+
+                        const formData = new FormData();
+                        const csrfToken = document.querySelector('input[name="_token"]')?.value;
+                        if (csrfToken) {
+                            formData.append('_token', csrfToken);
+                        }
+
+                        // Use in-memory Blob to completely bypass Chromium disk checks
+                        if (this.inMemoryBlob) {
+                            formData.append('payment_receipt', this.inMemoryBlob, this.fileName || 'receipt.jpg');
+                        } else if (this.$refs.fileInput && this.$refs.fileInput.files && this.$refs.fileInput.files[0]) {
+                            formData.append('payment_receipt', this.$refs.fileInput.files[0]);
+                        } else {
+                            this.uploadError = 'Fichier introuvable. Veuillez sélectionner à nouveau votre reçu.';
+                            this.isUploading = false;
+                            return;
+                        }
+
+                        const turnstileEl = document.querySelector('[name="cf-turnstile-response"]');
+                        if (turnstileEl && turnstileEl.value) {
+                            formData.append('cf-turnstile-response', turnstileEl.value);
+                        }
+
+                        try {
+                            const res = await fetch('{{ route('order.receipt.upload', $order->tracking_code) }}', {
+                                method: 'POST',
+                                body: formData,
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'Accept': 'application/json'
+                                }
+                            });
+
+                            if (res.ok) {
+                                window.location.reload();
+                            } else {
+                                const data = await res.json().catch(function() { return {}; });
+                                this.uploadError = data.message || (data.errors ? Object.values(data.errors).flat().join(' ') : 'Erreur lors de l\'envoi du reçu.');
+                                this.isUploading = false;
+                            }
+                        } catch (err) {
+                            console.error('Fetch error:', err);
+                            // Fallback to standard form submit if fetch network fails
+                            if (this.$refs.receiptForm) {
+                                this.$refs.receiptForm.submit();
+                            } else {
+                                this.uploadError = 'Erreur réseau. Veuillez réessayer ou vérifier votre connexion.';
+                                this.isUploading = false;
+                            }
+                        }
+                    }
+                };
+            }
+        </script>
     @endif
 
 </div>
