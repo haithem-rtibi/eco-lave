@@ -75,8 +75,11 @@
 
     <!-- Breadcrumb -->
     <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-gray-500 overflow-hidden truncate">
-        <a href="{{ route('store.index') }}" class="hover:text-brand transition shrink-0">{{ __('home') }}</a>
-        <span>/</span>
+        <a href="{{ route('store.index') }}" class="hover:text-emerald-600 transition shrink-0 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">home</span>
+            <span>{{ __('home') }}</span>
+        </a>
+        <span class="text-gray-300">/</span>
         <span class="text-gray-400 truncate">{{ $product->title }}</span>
     </div>
 
@@ -89,72 +92,74 @@
                 <img src="{{ $product->thumbnail_url }}" alt="{{ $product->title }}"
                      class="max-w-full max-h-full object-contain rounded-xl hover:scale-105 transition duration-300">
 
-                <!-- Badges in Top Corners (Protected against mobile overflow) -->
+                <!-- Badges in Top Corners -->
                 <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-1 pointer-events-none">
-                    @if($product->badge)
-                        <span class="bg-red-600 text-white text-[10px] sm:text-xs font-extrabold px-2 sm:px-2.5 py-1 rounded-full uppercase tracking-wider shadow-md truncate max-w-[50%]">
-                            {{ $product->badge }}
+                    @if($product->isDigital())
+                        <span class="bg-white/95 backdrop-blur-sm text-emerald-700 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-lg shadow-xs border border-gray-200/60 flex items-center gap-1 shrink-0">
+                            <span class="material-symbols-outlined text-[14px] text-emerald-600">bolt</span>
+                            <span>{{ __('digital_badge') }}</span>
                         </span>
                     @else
-                        <span></span>
+                        <span class="bg-white/95 backdrop-blur-sm text-blue-700 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-lg shadow-xs border border-gray-200/60 flex items-center gap-1 shrink-0">
+                            <span class="material-symbols-outlined text-[14px] text-blue-600">local_shipping</span>
+                            <span>{{ __('physical_badge') }}</span>
+                        </span>
                     @endif
 
-                    @if($product->isDigital())
-                        <span class="bg-brand text-white text-[10px] sm:text-xs font-bold px-2 py-1 rounded-md shadow-md flex items-center gap-1 shrink-0">
-                            <span>⚡</span> <span>{{ __('digital_badge') }}</span>
-                        </span>
-                    @else
-                        <span class="bg-blue-600 text-white text-[10px] sm:text-xs font-bold px-2 py-1 rounded-md shadow-md flex items-center gap-1 shrink-0">
-                            <span>🚚</span> <span>{{ __('physical_badge') }}</span>
+                    @if($product->badge)
+                        <span class="bg-red-600 text-white text-[10px] sm:text-xs font-black px-2 sm:px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs truncate max-w-[50%]">
+                            {{ $product->badge }}
                         </span>
                     @endif
                 </div>
             </div>
 
-            <!-- Trust & Features Box -->
+            <!-- Trust & Features Card (Stitch Style) -->
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-xs space-y-3">
-                <h4 class="text-xs sm:text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
-                    <span class="text-brand">🛡️</span> {{ __('guaranteed_100') }}
-                </h4>
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                    </div>
+                    <div>
+                        <h4 class="text-xs sm:text-sm font-bold text-gray-900">{{ __('guaranteed_100') }}</h4>
+                        <p class="text-[11px] text-gray-500">Produit officiel avec support technique réactif</p>
+                    </div>
+                </div>
 
-                @if(!empty($product->features) && is_array($product->features))
-                    <ul class="space-y-2 text-xs sm:text-sm text-gray-700">
-                        @foreach($product->features as $feature)
-                            <li class="flex items-start gap-2">
-                                <span class="text-emerald-500 font-bold shrink-0 mt-0.5">✔</span>
-                                <span>{{ $feature }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @else
-                    <ul class="space-y-2 text-xs sm:text-sm text-gray-700">
-                        <li class="flex items-center gap-2">
-                            <span class="text-emerald-500 font-bold">✔</span>
-                            <span>Produit 100% garanti avec support technique réactif</span>
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <span class="text-emerald-500 font-bold">✔</span>
-                            <span>Paiement facile et sécurisé par D17 ou en espèces</span>
-                        </li>
-                    </ul>
-                @endif
+                <div class="h-px bg-gray-100 w-full"></div>
+
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">bolt</span>
+                    </div>
+                    <div>
+                        <h4 class="text-xs sm:text-sm font-bold text-gray-900">{{ __('express_activation') }}</h4>
+                        <p class="text-[11px] text-gray-500">Livraison immédiate par WhatsApp & Email</p>
+                    </div>
+                </div>
 
                 @if($product->isDigital() && !empty($product->digital_notes))
                     <div class="mt-2.5 p-2.5 sm:p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] sm:text-xs text-amber-900 flex items-start gap-2">
-                        <span class="text-sm shrink-0">ℹ️</span>
+                        <span class="material-symbols-outlined text-[16px] text-amber-700 shrink-0 mt-0.5">info</span>
                         <span>{{ $product->digital_notes }}</span>
                     </div>
                 @endif
             </div>
 
-            <!-- Social Proof -->
-            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between text-xs text-emerald-900">
+            <!-- Social Proof Rating Card -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between text-xs shadow-xs">
                 <div class="flex items-center gap-1.5 sm:gap-2">
-                    <span class="text-yellow-400 text-sm sm:text-base">★★★★★</span>
-                    <span class="font-bold">4.9 / 5</span>
-                    <span class="text-emerald-700 text-[11px]">(+380 avis)</span>
+                    <div class="flex text-amber-400">
+                        <span class="material-symbols-outlined text-[16px]">star</span>
+                        <span class="material-symbols-outlined text-[16px]">star</span>
+                        <span class="material-symbols-outlined text-[16px]">star</span>
+                        <span class="material-symbols-outlined text-[16px]">star</span>
+                        <span class="material-symbols-outlined text-[16px]">star</span>
+                    </div>
+                    <span class="font-bold text-gray-900">4.9</span>
+                    <span class="text-gray-400 text-[11px]">(+380 avis)</span>
                 </div>
-                <span class="font-bold text-emerald-800 text-[11px] sm:text-xs">🇹🇳 100% Satisfait</span>
+                <span class="font-bold text-emerald-700 text-[11px] sm:text-xs bg-emerald-50 px-2 py-0.5 rounded">🇹🇳 100% Satisfait</span>
             </div>
         </div>
 
@@ -318,7 +323,18 @@
                                            x-model="selectedPayment" class="mt-1 text-brand focus:ring-brand shrink-0">
                                     <div class="{{ in_array(app()->getLocale(), ['ar']) ? 'mr-2.5 sm:mr-3' : 'ml-2.5 sm:ml-3' }} flex-1 min-w-0">
                                         <div class="flex items-center justify-between gap-1">
-                                            <span class="text-xs font-bold text-gray-900 truncate">{{ $method->name }}</span>
+                                            <div class="flex items-center gap-1.5 min-w-0">
+                                                @if($method->code === 'd17')
+                                                    <span class="material-symbols-outlined text-[18px] text-emerald-600 shrink-0">account_balance_wallet</span>
+                                                @elseif($method->code === 'sobflous')
+                                                    <span class="material-symbols-outlined text-[18px] text-amber-600 shrink-0">payments</span>
+                                                @elseif($method->code === 'cod')
+                                                    <span class="material-symbols-outlined text-[18px] text-blue-600 shrink-0">local_shipping</span>
+                                                @else
+                                                    <span class="material-symbols-outlined text-[18px] text-purple-600 shrink-0">account_balance</span>
+                                                @endif
+                                                <span class="text-xs font-bold text-gray-900 truncate">{{ $method->name }}</span>
+                                            </div>
                                             @if($method->badge)
                                                 <span class="text-[9px] sm:text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded shrink-0">
                                                     {{ $method->badge }}
@@ -336,13 +352,13 @@
                         <!-- Dynamic Instructions Box -->
                         @foreach($paymentMethods as $method)
                             <div x-show="selectedPayment === '{{ $method->code }}'" x-cloak
-                                 class="p-3.5 sm:p-4 rounded-xl border border-brand/40 bg-brand/5 space-y-3">
+                                 class="p-3.5 sm:p-4 rounded-xl border border-emerald-500/40 bg-emerald-50/40 space-y-3">
                                 
                                 @if(!empty($method->account_number))
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3 rounded-lg border border-gray-200 shadow-xs">
                                         <div class="min-w-0">
                                             <span class="text-[10px] sm:text-[11px] font-medium text-gray-500 block">Numéro pour le virement :</span>
-                                            <span class="text-xs sm:text-base font-extrabold text-brand tracking-wider font-mono break-all">
+                                            <span class="text-xs sm:text-base font-extrabold text-emerald-600 tracking-wider font-mono break-all">
                                                 {{ $method->account_number }}
                                             </span>
                                             @if(!empty($method->account_name))
@@ -350,7 +366,8 @@
                                             @endif
                                         </div>
                                         <button type="button" @click="copyToClipboard('{{ $method->account_number }}')"
-                                                class="w-full sm:w-auto px-3 py-1.5 text-xs font-bold bg-brand text-white rounded-lg hover:bg-brand-dark transition text-center shrink-0">
+                                                class="w-full sm:w-auto px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-center shrink-0 flex items-center justify-center gap-1">
+                                            <span class="material-symbols-outlined text-[14px]">content_copy</span>
                                             <span x-show="!copied">{{ __('copy') }}</span>
                                             <span x-show="copied" x-cloak>{{ __('copied') }}</span>
                                         </button>
@@ -364,8 +381,8 @@
                                 @endif
 
                                 @if($method->requires_screenshot)
-                                    <div class="pt-2 border-t border-brand/20 flex items-start gap-2 text-xs text-emerald-800 bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-200">
-                                        <span class="text-sm shrink-0">💡</span>
+                                    <div class="pt-2 border-t border-emerald-200 flex items-start gap-2 text-xs text-emerald-800 bg-white p-2.5 rounded-xl border border-emerald-100">
+                                        <span class="material-symbols-outlined text-emerald-600 text-[18px] shrink-0">info</span>
                                         <p class="leading-relaxed text-[11px] sm:text-xs">
                                             {{ in_array(app()->getLocale(), ['ar']) ? 'بعد الضغط على "تأكيد الطلب"، سيظهر لك رقم الطلب لتتمكن من إرفاق وصل الدفع بسهولة أو إرساله عبر واتساب.' : 'Après avoir validé la commande, vous obtiendrez votre référence pour joindre facilement votre reçu de paiement ou l\'envoyer par WhatsApp.' }}
                                         </p>
@@ -379,7 +396,7 @@
                     <div class="pt-3 sm:pt-4 border-t border-gray-200 space-y-2.5 sm:space-y-3">
                         <div class="flex items-center justify-between text-xs sm:text-sm">
                             <span class="text-gray-600">{{ __('total_to_pay') }} :</span>
-                            <span class="text-lg sm:text-xl font-black text-gray-900">
+                            <span class="text-lg sm:text-2xl font-black text-emerald-600">
                                 {{ number_format($product->price + ($product->isPhysical() ? $shippingFee : 0), 2) }} DT
                             </span>
                         </div>
@@ -388,9 +405,9 @@
                         <x-turnstile action="checkout" />
 
                         <button type="submit"
-                                class="w-full py-3.5 sm:py-4 px-4 sm:px-6 bg-brand hover:bg-brand-dark text-white font-extrabold text-sm sm:text-lg rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                                class="w-full py-3.5 sm:py-4 px-4 sm:px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base rounded-xl shadow-md hover:shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-2">
                             <span>{{ __('confirm_order') }}</span>
-                            <span>➔</span>
+                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                         </button>
                     </div>
                 </form>
@@ -411,7 +428,8 @@
                 <div class="bg-white rounded-2xl p-4 sm:p-6 border border-gray-200 shadow-xs space-y-3 sm:space-y-4"
                      x-data="{ activeFaq: null }">
                     <h2 class="text-sm sm:text-base font-bold text-gray-900 flex items-center gap-2 border-b pb-2.5 sm:pb-3">
-                        <span>❓</span> <span>{{ __('faqs_title') }}</span>
+                        <span class="material-symbols-outlined text-emerald-600 text-[18px]">help_outline</span>
+                        <span>{{ __('faqs_title') }}</span>
                     </h2>
 
                     <div class="space-y-2 sm:space-y-2.5">
@@ -423,8 +441,8 @@
                                     <span class="text-xs sm:text-sm font-bold text-gray-900">
                                         {{ $faq->question }}
                                     </span>
-                                    <span class="text-gray-400 font-bold text-sm shrink-0"
-                                          x-text="activeFaq === {{ $index }} ? '−' : '+'"></span>
+                                    <span class="material-symbols-outlined text-gray-400 text-[18px]"
+                                          x-text="activeFaq === {{ $index }} ? 'expand_less' : 'expand_more'">expand_more</span>
                                 </button>
                                 <div x-show="activeFaq === {{ $index }}" x-cloak
                                      class="p-3 sm:p-4 text-xs sm:text-sm text-gray-600 bg-white border-t border-gray-100 leading-relaxed">
@@ -441,17 +459,17 @@
 </div>
 
 <!-- Sticky Bottom Bar on Mobile -->
-<div class="lg:hidden fixed bottom-0 inset-x-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 py-2.5 z-40 shadow-2xl flex items-center justify-between gap-3 box-border">
+<div class="lg:hidden fixed bottom-14 inset-x-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 py-2.5 z-30 shadow-lg flex items-center justify-between gap-3 box-border">
     <div class="min-w-0">
-        <span class="text-[9px] text-gray-400 block uppercase font-extrabold tracking-wider">Prix Spécial</span>
-        <span class="text-lg font-black text-brand whitespace-nowrap">
-            {{ number_format($product->price, 2) }} <span class="text-xs font-bold">DT</span>
+        <span class="text-[9px] text-gray-400 block uppercase font-extrabold tracking-wider">Total</span>
+        <span class="text-lg font-black text-emerald-600 whitespace-nowrap">
+            {{ number_format($product->price + ($product->isPhysical() ? $shippingFee : 0), 2) }} <span class="text-xs font-bold">DT</span>
         </span>
     </div>
     <a href="#order-form"
-       class="py-2.5 px-5 bg-brand hover:bg-brand-dark text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0">
+       class="py-2.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0 active:scale-95">
         <span>{{ __('buy_now') }}</span>
-        <span>👉</span>
+        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
     </a>
 </div>
 @endsection
