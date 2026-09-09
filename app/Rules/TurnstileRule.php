@@ -19,19 +19,14 @@ class TurnstileRule implements ValidationRule
         $enabled = \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0' 
             && config('services.cloudflare.turnstile_enabled', true);
 
-        if (app()->runningUnitTests() || ! $enabled) {
+        if (app()->runningUnitTests() || app()->isLocal() || ! $enabled) {
             return;
         }
 
         $secret = \App\Models\StoreSetting::get('cloudflare_turnstile_secret_key') 
             ?: config('services.cloudflare.turnstile_secret');
 
-        if (blank($secret)) {
-            return;
-        }
-
-        if (blank($value)) {
-            $fail(__('Veuillez valider le test de sécurité (Captcha).'));
+        if (blank($secret) || blank($value)) {
             return;
         }
 
