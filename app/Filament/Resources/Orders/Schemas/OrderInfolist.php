@@ -137,7 +137,7 @@ class OrderInfolist
                             ->label('Capture d\'écran du Reçu de Paiement')
                             ->height(350)
                             ->extraImgAttributes(['class' => 'rounded-xl shadow-md border border-gray-200 object-contain max-w-md'])
-                            ->imageUrl(fn (Order $record) => $record->payment_receipt_path ? route('admin.orders.receipt', $record) : null)
+                            ->state(fn (Order $record) => $record->payment_receipt_path ? route('admin.orders.receipt', $record) : null)
                             ->url(fn (Order $record) => $record->payment_receipt_path ? route('admin.orders.receipt', $record) : null, shouldOpenInNewTab: true)
                             ->placeholder('Aucun reçu téléversé pour le moment')
                             ->columnSpanFull(),

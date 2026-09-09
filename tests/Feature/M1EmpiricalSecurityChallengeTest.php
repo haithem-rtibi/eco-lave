@@ -100,7 +100,7 @@ class M1EmpiricalSecurityChallengeTest extends TestCase
     }
 
     /**
-     * EMPIRICAL DEFECT TEST: OrdersTable uses non-existent ImageColumn::imageUrl() causing HTTP 500.
+     * EMPIRICAL DEFECT TEST RESOLVED: OrdersTable uses ImageColumn::state() and renders cleanly with HTTP 200.
      */
     public function test_orders_table_throws_bad_method_call_due_to_image_url_on_image_column(): void
     {
@@ -114,12 +114,11 @@ class M1EmpiricalSecurityChallengeTest extends TestCase
         // Attempt to access /admin/orders
         $responseOrders = $this->actingAs($admin)->get('/admin/orders');
 
-        // Empirically verify that /admin/orders returns HTTP 500 due to BadMethodCallException on ImageColumn::imageUrl
-        $this->assertEquals(500, $responseOrders->getStatusCode(), 'Expected 500 error due to ImageColumn::imageUrl() not existing in Filament v5');
+        $this->assertEquals(200, $responseOrders->getStatusCode(), 'Expected 200 OK for /admin/orders');
     }
 
     /**
-     * EMPIRICAL DEFECT TEST: OrderInfolist uses non-existent ImageEntry::imageUrl() causing HTTP 500.
+     * EMPIRICAL DEFECT TEST RESOLVED: OrderInfolist uses ImageEntry::state() and renders cleanly with HTTP 200.
      */
     public function test_order_infolist_throws_bad_method_call_due_to_image_url_on_image_entry(): void
     {
@@ -146,8 +145,7 @@ class M1EmpiricalSecurityChallengeTest extends TestCase
         // Attempt to access /admin/orders/{id}
         $responseView = $this->actingAs($admin)->get('/admin/orders/' . $order->id);
 
-        // Empirically verify that /admin/orders/{id} returns HTTP 500 due to BadMethodCallException on ImageEntry::imageUrl
-        $this->assertEquals(500, $responseView->getStatusCode(), 'Expected 500 error due to ImageEntry::imageUrl() not existing in Filament v5');
+        $this->assertEquals(200, $responseView->getStatusCode(), 'Expected 200 OK for /admin/orders/{id}');
     }
 
     /**

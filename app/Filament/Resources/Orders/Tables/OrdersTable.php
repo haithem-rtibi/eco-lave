@@ -83,7 +83,7 @@ class OrdersTable
                     ->size(45)
                     ->placeholder('Aucun reçu')
                     ->extraImgAttributes(['class' => 'rounded shadow-sm cursor-pointer'])
-                    ->imageUrl(fn (Order $record) => $record->payment_receipt_path ? route('admin.orders.receipt', $record) : null)
+                    ->state(fn (Order $record) => $record->payment_receipt_path ? route('admin.orders.receipt', $record) : null)
                     ->url(fn (Order $record) => $record->payment_receipt_path ? route('admin.orders.receipt', $record) : null, shouldOpenInNewTab: true),
 
                 TextColumn::make('total_amount')
