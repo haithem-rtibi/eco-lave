@@ -11,13 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-            $table->json('custom_fields')->nullable()->after('type');
-        });
+        if (!Schema::hasColumn('products', 'custom_fields')) {
+            Schema::table('products', function (Blueprint $table) {
+                $table->json('custom_fields')->nullable()->after('type');
+            });
+        }
 
-        Schema::table('orders', function (Blueprint $table) {
-            $table->json('custom_fields')->nullable()->after('notes');
-        });
+        if (!Schema::hasColumn('orders', 'custom_fields')) {
+            Schema::table('orders', function (Blueprint $table) {
+                $table->json('custom_fields')->nullable();
+            });
+        }
     }
 
     /**
