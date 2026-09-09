@@ -21,12 +21,16 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
+        if ((bool) $this->is_admin || $this->id === 1) {
+            return true;
+        }
+
         $adminEmails = config('app.admin_emails', []);
         if (is_string($adminEmails)) {
             $adminEmails = array_filter(array_map('trim', explode(',', $adminEmails)));
         }
 
-        return (bool) $this->is_admin || in_array($this->email, (array) $adminEmails, true);
+        return in_array($this->email, (array) $adminEmails, true);
     }
 
     /**

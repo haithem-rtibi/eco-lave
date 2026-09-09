@@ -17,6 +17,8 @@ return [
 
     'version' => env('APP_VERSION', '1.8.0'),
 
+    'admin_emails' => env('ADMIN_EMAILS', 'admin@example.com'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
