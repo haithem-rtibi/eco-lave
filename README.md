@@ -30,7 +30,6 @@ Optimized to run smoothly on low-resource **2GB RAM shared hosting** (no Redis o
 | **Database** | SQLite (local/testing) / MySQL / MariaDB (production) |
 | **Asset Bundling** | Vite 8 |
 | **Testing** | PHPUnit 12 (Feature & Security Test Suites) |
-| **CI/CD** | GitHub Actions + Secret-Protected Webhook (`X-Deploy-Secret`) |
 
 ---
 
@@ -136,7 +135,7 @@ This project implements defense-in-depth protections across authentication, data
 - **Security Headers Middleware**: Attaches `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and strips `X-Powered-By`.
 - **Admin Access Control**: Filament panel access checks `users.is_admin` or a comma-separated `ADMIN_EMAILS` allowlist configured via environment variables (no hardcoded personal emails).
 - **XML-Safe Sitemap**: Escapes sitemap URLs and timestamps with `ENT_XML1`.
-- **Secret-Free CI/CD**: Deployment URL and secret are read exclusively from GitHub Actions Secrets and passed via the `X-Deploy-Secret` HTTP header (verified with `hash_equals`), avoiding secret leakage in query logs or source control.
+- **No Hardcoded Deployment Secrets**: CI/CD webhook endpoints and hardcoded secrets have been removed from the repository. Deployments are performed directly on the hosting environment without exposing credentials in source control.
 
 ---
 
@@ -221,7 +220,6 @@ See [`.env.example`](.env.example) for the complete list:
 | `CLOUDFLARE_TURNSTILE_ENABLED` | Enable/disable anti-bot verification (`false` by default) |
 | `CLOUDFLARE_TURNSTILE_KEY` / `SECRET` | Cloudflare Turnstile keys (required only when enabled) |
 | `APP_REPO_URL` | Repository URL linked inside `/admin/system-updates` |
-| `DEPLOY_SECRET` | Shared secret checked by `public/cpanel_deploy.php` via `X-Deploy-Secret` |
 
 ---
 
@@ -250,13 +248,13 @@ The application preserves its full evolution history inside the **Admin Panel** 
 
 ---
 
-## Deployment (Shared Hosting / CI/CD)
+## Deployment (Shared Hosting / Direct Upload)
 
-1. Configure GitHub Actions repository secrets:
-   - `DEPLOY_URL` — Full URL to `cpanel_deploy.php`
-   - `DEPLOY_SECRET` — Matching secret configured in the server environment
-   - `APP_HEALTH_URL` — Live application URL for post-deploy HTTP 200 verification
-2. Push to `master` — GitHub Actions runs `php artisan test`, triggers the webhook using the `X-Deploy-Secret` header, clears caches, runs migrations, and verifies live health.
+1. Build assets locally (`npm run build`).
+2. Upload updated application files and `public/build/` directly to the server (e.g., via cPanel File Manager / SFTP).
+3. Run database migrations if new migrations were added (`php artisan migrate --force`).
+4. Clear cached config/routes/views (`php artisan optimize:clear`) so changes take effect immediately.
+5. Verify the storefront returns `HTTP 200 OK`.
 
 ---
 
