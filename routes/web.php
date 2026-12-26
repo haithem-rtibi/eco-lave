@@ -55,7 +55,12 @@ Route::get('/storage/{path}', function (string $path) {
         abort(404);
     }
 
-    // 2. Block access to dangerous and executable file extensions
+    // 2. Block private payment receipts directory from public access (404 to avoid disclosing path)
+    if (preg_match('#(^|/)receipts(/|$)#i', $path)) {
+        abort(404);
+    }
+
+    // 3. Block access to dangerous and executable file extensions
     if (preg_match('/\.(php[0-9]?|phtml|phar|env|git|htaccess|htpasswd|sql|sh|bash|exe|bat|cmd|ini|conf|bak)$/i', $path)) {
         abort(403);
     }

@@ -3,9 +3,9 @@
 @section('title', __('track_title') . ' - ' . ($storeName ?? 'Spons Store'))
 
 @section('content')
-<div class="max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-6 sm:space-y-8 w-full max-w-full overflow-hidden">
+<div class="max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-6 sm:space-y-8 w-full">
 
-    <!-- Header & Search Card (Stitch Style) -->
+    <!-- Header & Search Card -->
     <div class="bg-white rounded-2xl p-5 sm:p-8 border border-gray-200 shadow-xs text-center space-y-3 sm:space-y-4">
         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
             <span class="material-symbols-outlined text-[28px]">package_2</span>
@@ -38,7 +38,7 @@
     @endif
 
     @if($order)
-        <!-- Order Found Card (Exact Match to Stitch Screen 4) -->
+        <!-- Order Found Card -->
         <div class="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden space-y-4 sm:space-y-6">
 
             <!-- Top Order Header -->
@@ -70,7 +70,7 @@
             <div class="p-4 sm:p-8 space-y-6 sm:space-y-8">
 
                 @if(!$isVerified)
-                    <!-- Dual-Factor Verification Shield Card (Stitch Security Style) -->
+                    <!-- Dual-Factor Verification Shield Card -->
                     <div class="bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 text-white rounded-2xl p-4 sm:p-6 border border-emerald-500/30 shadow-xl space-y-4">
                         <div class="flex items-start gap-3">
                             <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
@@ -104,7 +104,7 @@
                     </div>
                 @endif
 
-                <!-- 4-Step Stepper (Matching Stitch Screen 4) -->
+                <!-- 4-Step Order Progress Stepper -->
                 <div>
                     <h3 class="text-[11px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">{{ __('order_progress') }}</h3>
                     
@@ -158,7 +158,7 @@
                     </div>
                 </div>
 
-                <!-- Digital Delivered Account Box (Stitch Screen 4 Dark Box) -->
+                <!-- Digital Delivered Account Box -->
                 @if($order->isDigital() && $order->status === 'delivered')
                     @if($isVerified && !empty($digitalCredentials))
                         <div class="bg-slate-950 text-white rounded-2xl p-5 sm:p-6 shadow-xl space-y-3.5 border border-slate-800 relative overflow-hidden"
@@ -253,7 +253,7 @@
                         </div>
                     </div>
                 @else
-                    <!-- Digital / D17 Screenshot Upload Section (Matching Stitch Screen 4) -->
+                    <!-- Digital / Payment Receipt Upload Section -->
                     <div class="bg-white rounded-2xl p-4 sm:p-6 border border-gray-200 space-y-4 shadow-xs"
                          x-data="{
                              copiedD17: false,
@@ -532,7 +532,7 @@
                     </div>
                 </div>
 
-                <!-- 1-Click WhatsApp Support Button for Customer (Stitch Style) -->
+                <!-- 1-Click WhatsApp Support Button for Customer -->
                 <div class="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-4 sm:p-6 text-center space-y-2.5">
                     <h4 class="text-xs sm:text-sm font-bold text-gray-900">{{ __('help_question') }}</h4>
                     <p class="text-[11px] sm:text-xs text-gray-600 max-w-md mx-auto leading-relaxed">

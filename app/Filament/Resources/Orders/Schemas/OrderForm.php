@@ -47,6 +47,7 @@ class OrderForm
                                 ->label('Statut du paiement')
                                 ->options([
                                     'pending' => 'En attente de vérification',
+                                    'uploaded' => 'Reçu envoyé (À vérifier)',
                                     'verified' => 'Paiement Confirmé',
                                     'failed' => 'Paiement Échoué / Rejeté',
                                 ])
@@ -116,12 +117,13 @@ class OrderForm
 
                         FileUpload::make('payment_receipt_path')
                             ->label('Reçu de paiement (Capture D17 / Virement)')
-                            ->disk('public')
+                            ->disk('local')
+                            ->visibility('private')
                             ->directory('receipts')
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(5120)
                             ->image()
-                            ->imageEditor()
-                            ->openable()
-                            ->downloadable(),
+                            ->imageEditor(),
                     ]),
 
                 Section::make('Fulfillment Digital (G2G / Comptes)')

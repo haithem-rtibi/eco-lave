@@ -58,7 +58,7 @@
 @endsection
 
 @section('content')
-<div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-6 sm:space-y-8 w-full max-w-full overflow-hidden">
+<div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-6 sm:space-y-8 w-full">
 
     <!-- Breadcrumb Navigation -->
     <nav class="flex items-center gap-2 text-xs font-semibold text-gray-500 overflow-x-auto py-1 scrollbar-none">
@@ -223,7 +223,7 @@
                             <a href="{{ route('product.show', $product->slug) }}"
                                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-2 px-2 font-bold text-xs flex justify-center items-center gap-1 transition active:scale-95 shadow-xs group-hover:shadow-md whitespace-nowrap">
                                 <span>{{ __('buy_button') }}</span>
-                                <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                                <span class="material-symbols-outlined text-[15px] rtl:rotate-180">arrow_forward</span>
                             </a>
                         </div>
                     </div>

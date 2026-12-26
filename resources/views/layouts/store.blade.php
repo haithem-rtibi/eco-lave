@@ -55,7 +55,7 @@
         src="https://www.facebook.com/tr?id={{ $cleanPixelId }}&ev=PageView&noscript=1"/></noscript>
     @endif
 
-    <!-- Fonts & Icons: Inter, Tajawal & Google Material Symbols Outlined (Stitch) -->
+    <!-- Fonts & Icons: Inter, Tajawal & Google Material Symbols Outlined -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -146,10 +146,20 @@
             background-color: #f8fafc;
         }
         .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
             font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
             vertical-align: middle;
             line-height: 1;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
         }
 
         /* Dynamic Brand Overrides guaranteeing exact color change from Admin */
@@ -187,17 +197,17 @@
 
     @yield('schema_org')
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased flex flex-col min-h-screen overflow-x-hidden w-full max-w-full pb-20 md:pb-0">
+<body class="bg-slate-50 text-slate-900 antialiased flex flex-col min-h-screen overflow-x-clip w-full pb-20 md:pb-0">
 
     @if(!empty($announcement))
         <!-- Top Announcement Bar -->
         <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white text-[11px] sm:text-xs font-bold py-2 px-3 sm:px-4 text-center tracking-wide shadow-sm flex items-center justify-center gap-2">
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-200 shrink-0"></span>
             <span>{{ $announcement }}</span>
         </div>
     @endif
 
-    <!-- Header Navigation (Stitch Design) -->
+    <!-- Header Navigation -->
     <header class="bg-white/95 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-40 shadow-xs">
         <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
             
@@ -226,7 +236,7 @@
                             class="flex items-center gap-1 text-[11px] sm:text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition">
                         <span class="material-symbols-outlined text-[16px] text-gray-500">translate</span>
                         <span class="uppercase font-bold text-[11px]">{{ app()->getLocale() }}</span>
-                        <span class="text-[9px] text-gray-400">▼</span>
+                        <span class="material-symbols-outlined text-[16px] text-gray-400">expand_more</span>
                     </button>
 
                     <div x-show="open" x-cloak
@@ -281,7 +291,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-grow w-full max-w-full pb-16 sm:pb-8">
+    <main class="flex-grow w-full pb-16 sm:pb-8">
         <!-- Prominent Fixed Top Notification (Visible at top on Mobile & Desktop) -->
         @if(session('success'))
             <div x-data="{ show: true }" x-show="show" x-transition.duration.300ms
@@ -312,7 +322,7 @@
         @yield('content')
     </main>
 
-    <!-- Floating WhatsApp Widget for Desktop (Stitch Style) -->
+    <!-- Floating WhatsApp Widget for Desktop -->
     @if(!empty($whatsapp))
         <div class="hidden md:block fixed bottom-6 {{ in_array(app()->getLocale(), ['ar', 'tn']) ? 'left-6' : 'right-6' }} z-50">
             <a href="https://wa.me/{{ $whatsapp }}?text={{ urlencode('Bonjour, je souhaite commander ou poser une question.') }}"
@@ -324,7 +334,7 @@
         </div>
     @endif
 
-    <!-- Mobile Bottom Navigation Bar (Matching Stitch MCP Design) -->
+    <!-- Mobile Bottom Navigation Bar -->
     @if(!request()->routeIs('product.show'))
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex items-center justify-around h-14 sm:h-16 px-1">
         <!-- Accueil -->

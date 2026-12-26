@@ -1,7 +1,7 @@
 @props(['action' => 'default'])
 
 @php
-    $turnstileEnabled = \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0' && config('services.cloudflare.turnstile_enabled', true);
+    $turnstileEnabled = \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', config('services.cloudflare.turnstile_enabled', false) ? '1' : '0') !== '0' && config('services.cloudflare.turnstile_enabled', false);
     $siteKey = \App\Models\StoreSetting::get('cloudflare_turnstile_site_key') ?: config('services.cloudflare.turnstile_key');
 @endphp
 

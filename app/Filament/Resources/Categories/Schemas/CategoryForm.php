@@ -35,9 +35,9 @@ class CategoryForm
                                 ->nullable(),
 
                             TextInput::make('icon')
-                                ->label('Icône ou Emoji')
-                                ->placeholder('Ex: 🎬, 🎮, 📱, ⚡, 🎧')
-                                ->helperText('Emoji ou icône représentative affichée sur le site'),
+                                ->label('Icône (Material Symbol)')
+                                ->placeholder('Ex: live_tv, sports_esports, smartphone, bolt')
+                                ->helperText('Nom d\'icône Google Material Symbols affichée sur le site'),
                         ]),
 
                         TextInput::make('name')

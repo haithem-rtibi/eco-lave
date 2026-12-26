@@ -29,14 +29,14 @@ class ProductsTable
                     ->label('Produit / Offre')
                     ->searchable()
                     ->weight('bold')
-                    ->description(fn (Product $record): string => $record->badge ? '🏷️ ' . $record->badge : '/p/' . $record->slug),
+                    ->description(fn (Product $record): string => $record->badge ?: '/p/' . $record->slug),
 
                 TextColumn::make('type')
                     ->label('Type')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'digital_subscription' => '⚡ Digital',
-                        'physical' => '📦 Physique',
+                        'digital_subscription' => 'Digital',
+                        'physical' => 'Physique',
                         default => $state,
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -65,9 +65,9 @@ class ProductsTable
 
                 TextColumn::make('stock_quantity')
                     ->label('Stock')
-                    ->numeric()
+                    ->formatStateUsing(fn ($state) => $state === null ? 'Illimité' : (string) $state)
                     ->badge()
-                    ->color(fn ($state) => $state > 5 ? 'success' : ($state > 0 ? 'warning' : 'danger'))
+                    ->color(fn ($state) => ($state === null || $state > 5) ? 'success' : ($state > 0 ? 'warning' : 'danger'))
                     ->sortable(),
 
                 IconColumn::make('is_active')

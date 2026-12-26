@@ -28,8 +28,8 @@ class Login extends BaseLogin
     public function authenticate(): ?LoginResponse
     {
         $turnstileEnabled = ! app()->runningUnitTests()
-            && \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0'
-            && config('services.cloudflare.turnstile_enabled', true)
+            && \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', config('services.cloudflare.turnstile_enabled', false) ? '1' : '0') !== '0'
+            && config('services.cloudflare.turnstile_enabled', false)
             && filled(\App\Models\StoreSetting::get('cloudflare_turnstile_secret_key') ?: config('services.cloudflare.turnstile_secret'));
 
         if ($turnstileEnabled) {

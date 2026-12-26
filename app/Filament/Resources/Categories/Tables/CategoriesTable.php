@@ -21,8 +21,8 @@ class CategoriesTable
         return $table
             ->columns([
                 TextColumn::make('icon')
-                    ->label('')
-                    ->formatStateUsing(fn ($state) => $state ?: '📁')
+                    ->label('Icône')
+                    ->placeholder('-')
                     ->alignCenter(),
 
                 ImageColumn::make('image')
@@ -42,7 +42,7 @@ class CategoriesTable
                 TextColumn::make('parent.name')
                     ->label('Type')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => $state ? "↳ Sous-catégorie de {$state}" : '⭐ Catégorie Principale')
+                    ->formatStateUsing(fn ($state) => $state ? "Sous-catégorie de {$state}" : 'Catégorie Principale')
                     ->color(fn ($state) => $state ? 'gray' : 'primary'),
 
                 TextColumn::make('products_count')

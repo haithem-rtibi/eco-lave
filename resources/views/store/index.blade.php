@@ -20,10 +20,10 @@
 @endsection
 
 @section('content')
-<div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-6 sm:space-y-8 w-full max-w-full overflow-hidden"
+<div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-6 sm:space-y-8 w-full"
      x-data="{
-         selectedFilter: '{{ request('type', 'all') }}',
-         searchQuery: '{{ request('q', '') }}',
+         selectedFilter: @js(request('type', 'all')),
+         searchQuery: @js(request('q', '')),
          matches(type, title) {
              const matchesType = (this.selectedFilter === 'all') || (this.selectedFilter === type);
              const matchesSearch = !this.searchQuery || title.toLowerCase().includes(this.searchQuery.toLowerCase());
@@ -113,12 +113,12 @@
     </div>
     @endif
 
-    <!-- Hero Banner (Stitch Screen 1 & 2) -->
+    <!-- Hero Banner -->
     <section class="w-full">
-        <div class="relative w-full bg-slate-950 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-emerald-900/30 flex flex-col justify-end p-5 sm:p-10 min-h-[220px] sm:min-h-[280px]">
-            <!-- Subtle glowing background gradient -->
-            <div class="absolute inset-0 bg-gradient-to-tr from-slate-950 via-slate-900 to-emerald-950 opacity-95"></div>
-            <div class="absolute -right-16 -bottom-16 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative w-full bg-slate-950 rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg border border-slate-800 flex flex-col justify-end p-5 sm:p-10 min-h-[220px] sm:min-h-[280px]">
+            <!-- Subtle dark gradient backdrop -->
+            <div class="absolute inset-0 bg-gradient-to-tr from-slate-950 via-slate-900 to-emerald-950/90"></div>
+            <div class="absolute -end-16 -bottom-16 w-72 h-72 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
 
             <!-- Content -->
             <div class="relative z-10 flex flex-col gap-2.5 max-w-2xl">
@@ -138,17 +138,17 @@
                 <!-- Search Input in Hero -->
                 <div class="pt-2 max-w-md w-full">
                     <div class="relative w-full">
-                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[18px]">search</span>
+                        <span class="material-symbols-outlined absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[18px]">search</span>
                         <input type="text" x-model="searchQuery"
                                placeholder="{{ __('search_placeholder') }}"
-                               class="w-full pl-10 pr-4 py-2.5 bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-slate-900 placeholder:text-slate-400 border border-white/20 focus:border-emerald-500 rounded-xl text-xs sm:text-sm outline-none transition backdrop-blur-md shadow-xs">
+                               class="w-full ps-10 pe-4 py-2.5 bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-slate-900 placeholder:text-slate-400 border border-white/20 focus:border-emerald-500 rounded-xl text-xs sm:text-sm outline-none transition backdrop-blur-md shadow-xs">
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Category Chips (Horizontal Scroll matching Stitch) -->
+    <!-- Category Filter Bar -->
     <section class="w-full" id="catalog">
         <div class="flex overflow-x-auto gap-2.5 py-1 hide-scrollbar snap-x scrollbar-none">
             <button type="button" @click="selectedFilter = 'all'"
@@ -192,16 +192,16 @@
     <section class="w-full">
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
             @forelse($products as $product)
-                <article x-show="matches('{{ $product->type }}', '{{ addslashes($product->title) }}')"
+                <article x-show="matches(@js($product->type), @js($product->title))"
                          class="bg-white border border-gray-200/90 rounded-2xl overflow-hidden flex flex-col justify-between relative group transition-all duration-300 hover:shadow-md hover:border-emerald-500/40 h-full">
                     
-                    <!-- Aspect Square Image Container with Stitch Badges -->
+                    <!-- Product Thumbnail & Badges -->
                     <div class="relative w-full aspect-square bg-slate-50 p-2 sm:p-3 flex items-center justify-center overflow-hidden">
                         <img src="{{ $product->thumbnail_url }}" alt="{{ $product->title }}"
                              loading="lazy"
                              class="w-full h-full object-cover rounded-xl group-hover:scale-105 transition duration-300">
 
-                        <!-- Stitch Style Badges -->
+                        <!-- Type & Promo Badges -->
                         <div class="absolute top-2 inset-x-2 flex items-center justify-between gap-1 pointer-events-none">
                             @if($product->isDigital())
                                 <span class="bg-white/95 backdrop-blur-sm text-emerald-700 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 sm:py-1 rounded-md flex items-center gap-1 shadow-xs border border-gray-200/60">
@@ -251,7 +251,7 @@
                             </div>
                         </div>
 
-                        <!-- Price & CTA Button (Exact Stitch Match) -->
+                        <!-- Price & CTA Button -->
                         <div class="pt-2 border-t border-gray-100">
                             <div class="flex items-baseline gap-1.5 h-6 mb-2">
                                 <span class="text-sm sm:text-lg font-black text-emerald-600 whitespace-nowrap">
@@ -267,7 +267,7 @@
                             <a href="{{ route('product.show', $product->slug) }}"
                                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-2 px-2 font-bold text-xs flex justify-center items-center gap-1 transition active:scale-95 shadow-xs group-hover:shadow-md whitespace-nowrap">
                                 <span>{{ __('buy_button') }}</span>
-                                <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                                <span class="material-symbols-outlined text-[15px] rtl:rotate-180">arrow_forward</span>
                             </a>
                         </div>
                     </div>
@@ -280,7 +280,7 @@
         </div>
     </section>
 
-    <!-- Trust Signals Section (Exact Match to Stitch Section 5) -->
+    <!-- Trust Signals Section -->
     <section class="w-full pt-2">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 bg-white border border-gray-200/80 rounded-2xl p-4 sm:p-6 shadow-xs">
             <div class="flex items-center gap-3">
@@ -293,7 +293,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3 border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-4">
+            <div class="flex items-center gap-3 border-t md:border-t-0 md:border-s border-gray-100 pt-3 md:pt-0 md:ps-4">
                 <div class="shrink-0 w-11 h-11 bg-emerald-600/10 rounded-full flex items-center justify-center text-emerald-600">
                     <span class="material-symbols-outlined text-[22px]">local_shipping</span>
                 </div>
@@ -303,7 +303,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3 border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-4">
+            <div class="flex items-center gap-3 border-t md:border-t-0 md:border-s border-gray-100 pt-3 md:pt-0 md:ps-4">
                 <div class="shrink-0 w-11 h-11 bg-emerald-600/10 rounded-full flex items-center justify-center text-emerald-600">
                     <span class="material-symbols-outlined text-[22px]">support_agent</span>
                 </div>
@@ -327,11 +327,11 @@
                 @foreach($faqs as $faq)
                     <div class="py-3 sm:py-4" x-data="{ open: false }">
                         <button @click="open = !open"
-                                class="flex items-center justify-between w-full text-left font-bold text-xs sm:text-sm text-gray-800 hover:text-emerald-600 transition gap-2">
+                                class="flex items-center justify-between w-full text-start font-bold text-xs sm:text-sm text-gray-800 hover:text-emerald-600 transition gap-2">
                             <span>{{ $faq->question }}</span>
-                            <span class="material-symbols-outlined text-gray-400 text-[18px]" x-text="open ? 'expand_less' : 'expand_more'">expand_more</span>
+                            <span class="material-symbols-outlined text-gray-400 text-[18px] shrink-0" x-text="open ? 'expand_less' : 'expand_more'">expand_more</span>
                         </button>
-                        <div x-show="open" x-cloak class="mt-2 text-xs sm:text-sm text-gray-600 leading-relaxed pl-3 border-l-2 border-emerald-500">
+                        <div x-show="open" x-cloak class="mt-2 text-xs sm:text-sm text-gray-600 leading-relaxed ps-3 border-s-2 border-emerald-500">
                             {{ $faq->answer }}
                         </div>
                     </div>

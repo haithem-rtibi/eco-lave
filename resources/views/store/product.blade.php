@@ -57,10 +57,10 @@
 @endsection
 
 @section('content')
-<div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-6 pb-24 lg:pb-8 w-full max-w-full overflow-hidden"
+<div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-6 pb-24 lg:pb-8 w-full"
      x-data="{
          selectedWilaya: '',
-         delegationsMap: {{ json_encode($wilayas) }},
+         delegationsMap: @js($wilayas),
          selectedPayment: '{{ $paymentMethods->first()->code ?? 'd17' }}',
          copied: false,
          copyToClipboard(text) {
@@ -108,13 +108,13 @@
 
                     @if($product->badge)
                         <span class="bg-red-600 text-white text-[10px] sm:text-xs font-black px-2 sm:px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs truncate max-w-[50%]">
-                            {{ $product->badge }}
+                            {{ trim(preg_replace('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u', '', $product->badge)) }}
                         </span>
                     @endif
                 </div>
             </div>
 
-            <!-- Trust & Features Card (Stitch Style) -->
+            <!-- Trust & Features Card -->
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-xs space-y-3">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -159,7 +159,10 @@
                     <span class="font-bold text-gray-900">4.9</span>
                     <span class="text-gray-400 text-[11px]">(+380 avis)</span>
                 </div>
-                <span class="font-bold text-emerald-700 text-[11px] sm:text-xs bg-emerald-50 px-2 py-0.5 rounded">🇹🇳 100% Satisfait</span>
+                <span class="inline-flex items-center gap-1 font-bold text-emerald-700 text-[11px] sm:text-xs bg-emerald-50 px-2 py-0.5 rounded">
+                    <span class="material-symbols-outlined text-[14px]">verified</span>
+                    <span>100% Satisfait</span>
+                </span>
             </div>
         </div>
 
@@ -208,7 +211,7 @@
 
             <!-- Direct 1-Click Order Form -->
             <div id="order-form" class="bg-white rounded-2xl p-4 sm:p-7 border-2 border-brand shadow-lg relative">
-                <div class="absolute -top-3.5 {{ in_array(app()->getLocale(), ['ar']) ? 'right-4 sm:right-6' : 'left-4 sm:left-6' }} bg-brand text-white text-[11px] sm:text-xs font-black px-3 sm:px-3.5 py-1 rounded-full uppercase tracking-wider shadow">
+                <div class="absolute -top-3.5 start-4 sm:start-6 bg-brand text-white text-[11px] sm:text-xs font-black px-3 sm:px-3.5 py-1 rounded-full uppercase tracking-wider shadow">
                     {{ __('order_now') }}
                 </div>
 
@@ -384,7 +387,7 @@
                                        :class="selectedPayment === '{{ $method->code }}' ? 'border-brand bg-emerald-50/50 shadow-xs' : 'border-gray-200 hover:border-gray-300 bg-white'">
                                     <input type="radio" name="payment_method" value="{{ $method->code }}"
                                            x-model="selectedPayment" class="mt-1 text-brand focus:ring-brand shrink-0">
-                                    <div class="{{ in_array(app()->getLocale(), ['ar']) ? 'mr-2.5 sm:mr-3' : 'ml-2.5 sm:ml-3' }} flex-1 min-w-0">
+                                    <div class="ms-2.5 sm:ms-3 flex-1 min-w-0">
                                         <div class="flex items-center justify-between gap-1">
                                             <div class="flex items-center gap-1.5 min-w-0">
                                                 @if($method->code === 'd17')
@@ -484,7 +487,7 @@
                                     class="w-full py-3.5 sm:py-4 px-4 sm:px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base rounded-xl shadow-md hover:shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-2">
                                 <span x-show="!isSubmitting">{{ __('confirm_order') }}</span>
                                 <span x-show="isSubmitting" class="material-symbols-outlined animate-spin text-[20px]" x-cloak>progress_activity</span>
-                                <span class="material-symbols-outlined text-[18px]" x-show="!isSubmitting">arrow_forward</span>
+                                <span class="material-symbols-outlined text-[18px] rtl:rotate-180" x-show="!isSubmitting">arrow_forward</span>
                             </button>
                         @endif
                     </div>
@@ -515,7 +518,7 @@
                             <div class="border border-gray-200 rounded-xl overflow-hidden transition">
                                 <button type="button"
                                         @click="activeFaq === {{ $index }} ? activeFaq = null : activeFaq = {{ $index }}"
-                                        class="w-full p-3 sm:p-4 text-left flex items-center justify-between bg-gray-50/50 hover:bg-gray-100 transition gap-2">
+                                        class="w-full p-3 sm:p-4 text-start flex items-center justify-between bg-gray-50/50 hover:bg-gray-100 transition gap-2">
                                     <span class="text-xs sm:text-sm font-bold text-gray-900">
                                         {{ $faq->question }}
                                     </span>

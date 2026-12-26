@@ -36,9 +36,9 @@ class PaymentMethodsTable
                     ->label('Produits Cibles')
                     ->badge()
                     ->formatStateUsing(fn ($state) => match($state) {
-                        'digital' => '⚡ Digitaux',
-                        'physical' => '🚚 Physiques (COD)',
-                        default => '🌐 Tous',
+                        'digital' => 'Digitaux',
+                        'physical' => 'Physiques (COD)',
+                        default => 'Tous',
                     })
                     ->color(fn ($state) => match($state) {
                         'digital' => 'info',

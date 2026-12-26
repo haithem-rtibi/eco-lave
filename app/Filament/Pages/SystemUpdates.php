@@ -31,7 +31,7 @@ class SystemUpdates extends Page
                 ->label('Voir sur GitHub')
                 ->icon('heroicon-o-arrow-top-right-on-square')
                 ->color('gray')
-                ->url('https://github.com/haithem-rtibi/eco-lave')
+                ->url(fn () => config('app.repo_url', 'https://github.com/haithem-rtibi/eco-lave'))
                 ->openUrlInNewTab(),
 
             Action::make('refresh')
@@ -109,10 +109,12 @@ class SystemUpdates extends Page
 
         $md .= "## 📜 Journal Détaillé des Déploiements\n\n";
 
+        $repoUrl = rtrim((string) config('app.repo_url', 'https://github.com/haithem-rtibi/eco-lave'), '/');
+
         if (!empty($feats)) {
             $md .= "### ✨ Nouvelles Fonctionnalités\n\n";
             foreach ($feats as $c) {
-                $md .= "- [`#{$c['hash']}`](https://github.com/haithem-rtibi/eco-lave/commit/{$c['hash']}) - **{$c['subject']}**  \n";
+                $md .= "- [`#{$c['hash']}`]({$repoUrl}/commit/{$c['hash']}) - **{$c['subject']}**  \n";
                 $md .= "  *Auteur :* {$c['author']} | *Date :* {$c['date']}\n\n";
             }
         }
@@ -120,7 +122,7 @@ class SystemUpdates extends Page
         if (!empty($fixes)) {
             $md .= "### 🛠️ Correctifs & Améliorations\n\n";
             foreach ($fixes as $c) {
-                $md .= "- [`#{$c['hash']}`](https://github.com/haithem-rtibi/eco-lave/commit/{$c['hash']}) - **{$c['subject']}**  \n";
+                $md .= "- [`#{$c['hash']}`]({$repoUrl}/commit/{$c['hash']}) - **{$c['subject']}**  \n";
                 $md .= "  *Auteur :* {$c['author']} | *Date :* {$c['date']}\n\n";
             }
         }
@@ -128,7 +130,7 @@ class SystemUpdates extends Page
         if (!empty($secs)) {
             $md .= "### 🛡️ Sécurité & Protection\n\n";
             foreach ($secs as $c) {
-                $md .= "- [`#{$c['hash']}`](https://github.com/haithem-rtibi/eco-lave/commit/{$c['hash']}) - **{$c['subject']}**  \n";
+                $md .= "- [`#{$c['hash']}`]({$repoUrl}/commit/{$c['hash']}) - **{$c['subject']}**  \n";
                 $md .= "  *Auteur :* {$c['author']} | *Date :* {$c['date']}\n\n";
             }
         }
@@ -136,7 +138,7 @@ class SystemUpdates extends Page
         if (!empty($chores)) {
             $md .= "### ⚙️ Maintenance & Structure\n\n";
             foreach ($chores as $c) {
-                $md .= "- [`#{$c['hash']}`](https://github.com/haithem-rtibi/eco-lave/commit/{$c['hash']}) - **{$c['subject']}**  \n";
+                $md .= "- [`#{$c['hash']}`]({$repoUrl}/commit/{$c['hash']}) - **{$c['subject']}**  \n";
                 $md .= "  *Auteur :* {$c['author']} | *Date :* {$c['date']}\n\n";
             }
         }

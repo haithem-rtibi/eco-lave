@@ -22,11 +22,13 @@
             overflow-x: hidden;
         }
 
-        /* SVG Icon sizing overrides */
-        .su-container svg {
-            width: 100% !important;
-            height: 100% !important;
+        /* Scoped SVG Icon sizing overrides (only inside dedicated icon containers) */
+        .su-icon-box svg,
+        .su-stat-icon svg,
+        .su-badge-icon svg,
+        .su-item-icon svg {
             display: block;
+            flex-shrink: 0;
         }
         .su-icon-box {
             display: flex;
@@ -34,13 +36,14 @@
             justify-content: center;
             flex-shrink: 0;
         }
-        .su-icon-box svg {
-            width: 1.25rem !important;
-            height: 1.25rem !important;
+        .su-icon-box svg,
+        .su-stat-icon svg {
+            width: 1.25rem;
+            height: 1.25rem;
         }
         .su-badge-icon svg {
-            width: 0.875rem !important;
-            height: 0.875rem !important;
+            width: 0.875rem;
+            height: 0.875rem;
         }
 
         /* 1. Hero Card */
@@ -596,9 +599,8 @@
                     </span>
                     <span>CI/CD Webhook Actif (~0.8s)</span>
                 </span>
-                <a href="https://github.com/haithem-rtibi/eco-lave/commit/{{ $info['current_commit'] ?? 'master' }}" target="_blank" class="su-pill su-pill-gray">
+                <a href="{{ rtrim((string) config('app.repo_url', 'https://github.com/haithem-rtibi/eco-lave'), '/') }}/commit/{{ $info['current_commit'] ?? 'master' }}" target="_blank" rel="noopener noreferrer" class="su-pill su-pill-gray">
                     <span>#{{ $info['current_commit'] ?? 'master' }}</span>
-                    <span>↗</span>
                 </a>
             </div>
 
@@ -756,7 +758,7 @@
                             default => 'su-badge-other',
                         };
                     @endphp
-                    <div x-show="matches('{{ $type }}', '{{ addslashes($commit['subject'] ?? '') }}', '{{ $commit['hash'] ?? '' }}', '{{ addslashes($commit['author'] ?? '') }}')"
+                    <div x-show="matches('{{ $type }}', @js($commit['subject'] ?? ''), @js($commit['hash'] ?? ''), @js($commit['author'] ?? ''))"
                          class="su-item">
                         
                         <!-- Mini Icon Node -->
@@ -772,10 +774,9 @@
                                         {{ $type }}
                                     </span>
 
-                                    <a href="https://github.com/haithem-rtibi/eco-lave/commit/{{ $commit['hash'] ?? 'master' }}" target="_blank"
+                                    <a href="{{ rtrim((string) config('app.repo_url', 'https://github.com/haithem-rtibi/eco-lave'), '/') }}/commit/{{ $commit['hash'] ?? 'master' }}" target="_blank" rel="noopener noreferrer"
                                        class="su-hash-link">
                                         <span>#{{ $commit['hash'] ?? 'master' }}</span>
-                                        <span>↗</span>
                                     </a>
 
                                     <span class="su-author">par <strong>{{ $commit['author'] ?? 'Admin' }}</strong></span>

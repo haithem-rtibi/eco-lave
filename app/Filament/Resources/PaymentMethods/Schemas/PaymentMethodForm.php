@@ -62,9 +62,9 @@ class PaymentMethodForm
                         \Filament\Forms\Components\Select::make('applicable_type')
                             ->label('Afficher ce moyen de paiement pour :')
                             ->options([
-                                'all' => '🌐 Tous les produits (Physiques & Digitaux)',
-                                'digital' => '⚡ Uniquement Produits Digitaux / Abonnements (D17, Sobflous...)',
-                                'physical' => '🚚 Uniquement Produits Physiques (Paiement à la livraison - COD)',
+                                'all' => 'Tous les produits (Physiques & Digitaux)',
+                                'digital' => 'Uniquement Produits Digitaux / Abonnements (D17, Sobflous...)',
+                                'physical' => 'Uniquement Produits Physiques (Paiement à la livraison - COD)',
                             ])
                             ->default('all')
                             ->required()

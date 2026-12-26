@@ -26,8 +26,8 @@ class ProductForm
                             Select::make('type')
                                 ->label('Type de Produit')
                                 ->options([
-                                    'physical' => '📦 Produit Physique (Livraison par colis)',
-                                    'digital_subscription' => '⚡ Digital / Abonnement (Netflix, Spotify, Clé G2G)',
+                                    'physical' => 'Produit Physique (Livraison par colis)',
+                                    'digital_subscription' => 'Digital / Abonnement (Compte ou clé)',
                                 ])
                                 ->required()
                                 ->default('physical')

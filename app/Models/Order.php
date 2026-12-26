@@ -116,7 +116,7 @@ class Order extends Model
             return $this->payment_receipt_path;
         }
 
-        return Storage::disk('public')->url($this->payment_receipt_path);
+        return route('admin.orders.receipt', $this);
     }
 
     public function getStatusLabelAttribute(): string

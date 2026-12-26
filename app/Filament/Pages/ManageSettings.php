@@ -48,7 +48,7 @@ class ManageSettings extends Page
             'seo_meta_description' => StoreSetting::get('seo_meta_description', 'Achetez vos comptes Netflix 4K, abonnements Spotify et produits high-tech par D17 ou à la livraison partout en Tunisie.'),
             'seo_keywords' => StoreSetting::get('seo_keywords', 'netflix tunisie, spotify premium d17, abonnement iptv tunisie, g2g tunisie, d17 tunisie'),
             'facebook_pixel_id' => StoreSetting::get('facebook_pixel_id', ''),
-            'cloudflare_turnstile_enabled' => (bool) (StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0'),
+            'cloudflare_turnstile_enabled' => (bool) (StoreSetting::get('cloudflare_turnstile_enabled', config('services.cloudflare.turnstile_enabled', false) ? '1' : '0') !== '0'),
             'cloudflare_turnstile_site_key' => StoreSetting::get('cloudflare_turnstile_site_key', config('services.cloudflare.turnstile_key')),
             'cloudflare_turnstile_secret_key' => StoreSetting::get('cloudflare_turnstile_secret_key', config('services.cloudflare.turnstile_secret')),
             'pwa_enabled' => (bool) (StoreSetting::get('pwa_enabled', '1') !== '0'),
@@ -121,13 +121,13 @@ class ManageSettings extends Page
                         Select::make('timezone')
                             ->label('Fuseau Horaire de la Boutique (Timezone)')
                             ->options([
-                                'Africa/Tunis' => '🇹🇳 Tunisie (Africa/Tunis - GMT+1)',
-                                'Africa/Algiers' => '🇩🇿 Algérie (Africa/Algiers - GMT+1)',
-                                'Africa/Casablanca' => '🇲🇦 Maroc (Africa/Casablanca - GMT+1)',
-                                'Africa/Tripoli' => '🇱🇾 Libye (Africa/Tripoli - GMT+2)',
-                                'Africa/Cairo' => '🇪🇬 Égypte (Africa/Cairo - GMT+2)',
-                                'Europe/Paris' => '🇫🇷 France / Paris (Europe/Paris - GMT+1/GMT+2)',
-                                'UTC' => '🌐 Temps Universel Coordonné (UTC)',
+                                'Africa/Tunis' => 'Tunisie (Africa/Tunis - GMT+1)',
+                                'Africa/Algiers' => 'Algérie (Africa/Algiers - GMT+1)',
+                                'Africa/Casablanca' => 'Maroc (Africa/Casablanca - GMT+1)',
+                                'Africa/Tripoli' => 'Libye (Africa/Tripoli - GMT+2)',
+                                'Africa/Cairo' => 'Égypte (Africa/Cairo - GMT+2)',
+                                'Europe/Paris' => 'France / Paris (Europe/Paris - GMT+1/GMT+2)',
+                                'UTC' => 'Temps Universel Coordonné (UTC)',
                             ])
                             ->default('Africa/Tunis')
                             ->searchable()
@@ -147,14 +147,14 @@ class ManageSettings extends Page
                         Grid::make(2)->schema([
                             TextInput::make('cloudflare_turnstile_site_key')
                                 ->label('Clé du Site Cloudflare (Site Key)')
-                                ->placeholder('Ex: 0x4AAAAAA... ou 1x00000000000000000000AA')
+                                ->placeholder('Ex: 0x4AAAAAA...')
                                 ->helperText('Clé publique générée dans le dashboard Cloudflare Turnstile.'),
 
                             TextInput::make('cloudflare_turnstile_secret_key')
                                 ->label('Clé Secrète Cloudflare (Secret Key)')
                                 ->password()
                                 ->revealable()
-                                ->placeholder('Ex: 0x4AAAAAA... ou 1x0000000000000000000000000000000AA')
+                                ->placeholder('Ex: 0x4AAAAAA...')
                                 ->helperText('Clé secrète utilisée par le serveur pour valider les tokens.'),
                         ]),
                     ]),

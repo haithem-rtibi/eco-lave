@@ -7,6 +7,7 @@
 .phpunit.result.cache
 /.codex
 /.cursor/
+/.agents/
 /.gemini/
 /.idea
 /.nova
@@ -14,6 +15,8 @@
 /.vscode
 /.zed
 /auth.json
+/debug_dom.js
+/dom_dump.html
 /node_modules
 /public/build
 /public/fonts-manifest.dev.json

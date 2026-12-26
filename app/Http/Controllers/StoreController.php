@@ -138,7 +138,7 @@ class StoreController extends Controller
             'payment_method' => 'required|string|exists:payment_methods,code',
             'order_notes' => 'nullable|string|max:500',
             'cf-turnstile-response' => [
-                ! app()->runningUnitTests() && \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', '1') !== '0' && config('services.cloudflare.turnstile_enabled', true) ? 'required' : 'nullable',
+                ! app()->runningUnitTests() && \App\Models\StoreSetting::get('cloudflare_turnstile_enabled', config('services.cloudflare.turnstile_enabled', false) ? '1' : '0') !== '0' && config('services.cloudflare.turnstile_enabled', false) ? 'required' : 'nullable',
                 new TurnstileRule(),
             ],
         ];
@@ -195,6 +195,7 @@ class StoreController extends Controller
                     $fieldRules[] = 'numeric';
                 } else {
                     $fieldRules[] = 'string';
+                    $fieldRules[] = 'max:500';
                 }
 
                 $rules[$fieldRuleKey] = $fieldRules;
@@ -383,10 +384,7 @@ class StoreController extends Controller
         }
 
         if ($order) {
-            $isAdmin = auth()->check() && (
-                (bool) (auth()->user()->is_admin ?? false)
-                || in_array(auth()->user()->email ?? '', (array) config('app.admin_emails', []), true)
-            );
+            $isAdmin = $this->isAdminUser();
             $isSessionVerified = session()->get('verified_tracking_' . $order->tracking_code) === true;
 
             if ($isAdmin || $isSessionVerified) {
@@ -568,8 +566,8 @@ class StoreController extends Controller
         $request->validate($rules);
 
         if ($request->hasFile('payment_receipt')) {
-            // Delete old file if present
-            if ($order->payment_receipt_path) {
+            // Delete old file if present and safe from traversal
+            if ($order->payment_receipt_path && ! str_contains($order->payment_receipt_path, '..') && ! str_contains($order->payment_receipt_path, '\\')) {
                 if (Storage::disk('local')->exists($order->payment_receipt_path)) {
                     Storage::disk('local')->delete($order->payment_receipt_path);
                 }
@@ -593,8 +591,6 @@ class StoreController extends Controller
                 'payment_status' => 'uploaded',
                 'status' => $order->status === 'pending_payment' ? 'processing' : $order->status,
             ]);
-
-            session()->put('verified_tracking_' . $order->tracking_code, true);
         }
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -608,21 +604,40 @@ class StoreController extends Controller
     }
 
     /**
+     * Check whether the currently authenticated user is an authorized administrator.
+     */
+    private function isAdminUser(): bool
+    {
+        if (! auth()->check()) {
+            return false;
+        }
+
+        $user = auth()->user();
+        if ((bool) ($user->is_admin ?? false)) {
+            return true;
+        }
+
+        $adminEmails = config('app.admin_emails', []);
+        if (is_string($adminEmails)) {
+            $adminEmails = array_filter(array_map('trim', explode(',', $adminEmails)));
+        }
+
+        return in_array($user->email ?? '', (array) $adminEmails, true);
+    }
+
+    /**
      * Stream receipt securely for phone-verified customer
      */
     public function streamCustomerReceipt(Request $request, Order $order)
     {
         $isVerified = session()->get('verified_tracking_' . $order->tracking_code) === true
-            || (auth()->check() && (
-                (bool) (auth()->user()->is_admin ?? false)
-                || in_array(auth()->user()->email ?? '', (array) config('app.admin_emails', []), true)
-            ));
+            || $this->isAdminUser();
 
         if (! $isVerified) {
             abort(403, __('Accès non autorisé.'));
         }
 
-        if (empty($order->payment_receipt_path)) {
+        if (empty($order->payment_receipt_path) || str_contains($order->payment_receipt_path, '..') || str_contains($order->payment_receipt_path, '\\')) {
             abort(404, __('Reçu introuvable.'));
         }
 
@@ -642,17 +657,13 @@ class StoreController extends Controller
      */
     public function streamAdminReceipt(Request $request, Order $order)
     {
-        $isAdmin = auth()->check() && (
-            (bool) (auth()->user()->is_admin ?? false)
-            || ((int) auth()->id() === 1)
-            || in_array(auth()->user()->email ?? '', (array) config('app.admin_emails', []), true)
-        );
+        $isAdmin = $this->isAdminUser() || (auth()->check() && (int) auth()->id() === 1);
 
         if (! $isAdmin) {
             abort(403, 'Accès non autorisé.');
         }
 
-        if (empty($order->payment_receipt_path)) {
+        if (empty($order->payment_receipt_path) || str_contains($order->payment_receipt_path, '..') || str_contains($order->payment_receipt_path, '\\')) {
             abort(404, 'Reçu introuvable.');
         }
 
@@ -800,19 +811,21 @@ class StoreController extends Controller
         $categories = Category::where('is_active', true)->get();
         $baseUrl = url('/');
 
+        $xmlEscape = static fn (string $v): string => htmlspecialchars($v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
 
         // Homepage
         $xml .= '<url>';
-        $xml .= '<loc>' . $baseUrl . '</loc>';
+        $xml .= '<loc>' . $xmlEscape($baseUrl) . '</loc>';
         $xml .= '<changefreq>daily</changefreq>';
         $xml .= '<priority>1.0</priority>';
         $xml .= '</url>';
 
         // Categories Overview
         $xml .= '<url>';
-        $xml .= '<loc>' . route('categories.index') . '</loc>';
+        $xml .= '<loc>' . $xmlEscape(route('categories.index')) . '</loc>';
         $xml .= '<changefreq>daily</changefreq>';
         $xml .= '<priority>0.9</priority>';
         $xml .= '</url>';
@@ -820,8 +833,8 @@ class StoreController extends Controller
         // Single Category Pages
         foreach ($categories as $category) {
             $xml .= '<url>';
-            $xml .= '<loc>' . route('category.show', $category->slug) . '</loc>';
-            $xml .= '<lastmod>' . $category->updated_at->toAtomString() . '</lastmod>';
+            $xml .= '<loc>' . $xmlEscape(route('category.show', $category->slug)) . '</loc>';
+            $xml .= '<lastmod>' . $xmlEscape($category->updated_at->toAtomString()) . '</lastmod>';
             $xml .= '<changefreq>weekly</changefreq>';
             $xml .= '<priority>0.85</priority>';
             $xml .= '</url>';
@@ -830,8 +843,8 @@ class StoreController extends Controller
         // Products
         foreach ($products as $product) {
             $xml .= '<url>';
-            $xml .= '<loc>' . route('product.show', $product->slug) . '</loc>';
-            $xml .= '<lastmod>' . $product->updated_at->toAtomString() . '</lastmod>';
+            $xml .= '<loc>' . $xmlEscape(route('product.show', $product->slug)) . '</loc>';
+            $xml .= '<lastmod>' . $xmlEscape($product->updated_at->toAtomString()) . '</lastmod>';
             $xml .= '<changefreq>weekly</changefreq>';
             $xml .= '<priority>0.8</priority>';
             $xml .= '</url>';
@@ -839,7 +852,7 @@ class StoreController extends Controller
 
         // Track page
         $xml .= '<url>';
-        $xml .= '<loc>' . route('order.track') . '</loc>';
+        $xml .= '<loc>' . $xmlEscape(route('order.track')) . '</loc>';
         $xml .= '<changefreq>monthly</changefreq>';
         $xml .= '<priority>0.5</priority>';
         $xml .= '</url>';

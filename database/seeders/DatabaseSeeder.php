@@ -17,11 +17,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Create Default Admin
+        $adminEmail = env('SEED_ADMIN_EMAIL', 'admin@example.com');
+        $adminPassword = env('SEED_ADMIN_PASSWORD', 'ChangeMe!2026');
+
         User::updateOrCreate(
-            ['email' => 'admin@example.com'],
+            ['email' => $adminEmail],
             [
                 'name' => 'Store Admin',
-                'password' => Hash::make('ChangeMe!2026'),
+                'password' => Hash::make($adminPassword),
                 'is_admin' => true,
                 'email_verified_at' => now(),
             ]
@@ -246,7 +249,7 @@ class DatabaseSeeder extends Seeder
                 'question_ar' => 'ما هو الضمان على الاشتراكات الرقمية؟',
                 'answer_ar' => 'جميع الحسابات مشمولة بضمان استبدال فوري طوال فترة الاشتراك، مع دعم فني متواصل عبر واتساب.',
                 'question_tn' => 'شنوة الضمان على الكونتات؟',
-                'answer_tn' => 'كونتك مضمون 100% كامل المدة، كان طاحت حاجة نبدلوهولك فيسع ومعاك على الواتساب سstorage7 أيام على 7.',
+                'answer_tn' => 'كونتك مضمون 100% كامل المدة، كان طاحت حاجة نبدلوهولك فيسع ومعاك على الواتساب 7 أيام على 7.',
                 'question_en' => 'What warranty do you offer on subscriptions?',
                 'answer_en' => 'All accounts include 100% warranty coverage and instant replacement during the subscription period with 7/7 WhatsApp support.',
                 'sort_order' => 3,
