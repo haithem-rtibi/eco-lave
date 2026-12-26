@@ -126,5 +126,7 @@
   "phone_verification_failed": "نيمرو التيليفون ماهوش مطابق للكوموند هذي.",
   "verification_success": "تم التثبت بنجاح. تفاصيل الكوموند تحلت.",
   "phone_verification_placeholder": "مثال: 29888999",
-  "receipt_view_locked": "ثبت نيمرو التيليفون متاعك باش تشوف وصل الخلاص."
+  "receipt_view_locked": "ثبت نيمرو التيليفون متاعك باش تشوف وصل الخلاص.",
+  "dev_by_credit": "Dev by Haithem Rtibi",
+  "view_github_profile": "شوف البروفيل على GitHub"
 }

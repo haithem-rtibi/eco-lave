@@ -127,5 +127,7 @@
   "phone_verification_failed": "Le numéro de téléphone ne correspond pas à cette commande.",
   "verification_success": "Vérification réussie. Votre commande est déverrouillée.",
   "phone_verification_placeholder": "Ex: 29888999",
-  "receipt_view_locked": "Veuillez vérifier votre numéro de téléphone pour afficher le reçu de paiement."
+  "receipt_view_locked": "Veuillez vérifier votre numéro de téléphone pour afficher le reçu de paiement.",
+  "dev_by_credit": "Dev by Haithem Rtibi",
+  "view_github_profile": "Voir le profil GitHub"
 }

@@ -190,6 +190,100 @@
         /* Custom mobile scrollbar hide */
         .scrollbar-none::-webkit-scrollbar { display: none; }
         .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Developer GitHub radiant badge */
+        .dev-gh-pill {
+            position: relative;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border: 1px solid rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.45);
+            box-shadow:
+                0 2px 10px rgba(15, 23, 42, 0.22),
+                0 0 14px rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .dev-gh-pill:hover {
+            transform: translateY(-1px);
+            border-color: rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.85);
+            box-shadow:
+                0 6px 20px rgba(15, 23, 42, 0.28),
+                0 0 22px rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .dev-gh-sheen {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            border-radius: inherit;
+            pointer-events: none;
+        }
+        .dev-gh-sheen::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -75%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(
+                115deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.16) 50%,
+                transparent 100%
+            );
+            transform: skewX(-18deg);
+            transition: left 0.55s ease;
+        }
+        .dev-gh-pill:hover .dev-gh-sheen::after {
+            left: 125%;
+        }
+        .dev-gh-icon-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.35) 0%, rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.08) 70%);
+            box-shadow: 0 0 12px rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.55);
+            animation: dev-gh-pulse 2.8s ease-in-out infinite;
+        }
+        .dev-gh-icon-wrap svg {
+            filter: drop-shadow(0 0 6px rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.85));
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+        .dev-gh-pill:hover .dev-gh-icon-wrap svg {
+            transform: scale(1.08);
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.75)) drop-shadow(0 0 12px rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.95));
+        }
+        .dev-gh-arrow {
+            transition: transform 0.22s ease, color 0.22s ease;
+        }
+        .dev-gh-pill:hover .dev-gh-arrow {
+            transform: translate(2px, -2px);
+            color: #ffffff;
+        }
+        @keyframes dev-gh-pulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 8px rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.45),
+                    0 0 16px rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.18);
+            }
+            50% {
+                box-shadow:
+                    0 0 14px rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.85),
+                    0 0 26px rgba({{ $r }}, {{ $g }}, {{ $b }}, 0.42);
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .dev-gh-icon-wrap {
+                animation: none;
+            }
+            .dev-gh-pill,
+            .dev-gh-sheen::after,
+            .dev-gh-icon-wrap svg,
+            .dev-gh-arrow {
+                transition: none;
+            }
+        }
     </style>
 
     <!-- Alpine.js -->
@@ -274,6 +368,26 @@
                    class="hidden sm:inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gray-700 hover:text-emerald-600 bg-gray-100 hover:bg-gray-200 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition {{ request()->routeIs('order.track') ? 'text-emerald-600 bg-emerald-50 font-black' : '' }}">
                     <span class="material-symbols-outlined text-[16px] text-gray-600">local_shipping</span>
                     <span>{{ __('track_order') }}</span>
+                </a>
+
+                <!-- Developer GitHub Badge (Header) -->
+                <a href="https://github.com/haithem-rtibi"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   dir="ltr"
+                   title="{{ __('dev_by_credit') }} — {{ __('view_github_profile') }}"
+                   aria-label="{{ __('dev_by_credit') }} — {{ __('view_github_profile') }}"
+                   class="dev-gh-pill inline-flex items-center justify-center gap-2 rounded-xl h-8 w-8 sm:h-9 sm:w-9 lg:w-auto lg:px-3 text-white shrink-0">
+                    <span class="dev-gh-sheen" aria-hidden="true"></span>
+                    <span class="dev-gh-icon-wrap w-5 h-5 shrink-0">
+                        <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                        </svg>
+                    </span>
+                    <span class="hidden lg:inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 leading-none whitespace-nowrap">
+                        <span>Dev by</span>
+                        <span class="font-extrabold text-white tracking-tight">Haithem Rtibi</span>
+                    </span>
                 </a>
 
                 <!-- WhatsApp Top Header Button -->
@@ -416,10 +530,33 @@
                 </span>
             </div>
 
-            <!-- Copyright & App Version -->
-            <div class="pt-2 border-t border-gray-100 flex items-center justify-center gap-2 text-[11px] sm:text-xs flex-wrap text-gray-400">
-                <p>© {{ date('Y') }} {{ $storeName ?? 'Spons Store' }} - {{ __('all_rights_reserved') }}</p>
-                <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-black border border-emerald-200">v{{ config('app.version', '1.3.0') }}</span>
+            <!-- Copyright, App Version & Developer Credit -->
+            <div class="pt-3 border-t border-gray-100 flex flex-col items-center justify-center gap-3 text-[11px] sm:text-xs text-gray-400">
+                <div class="flex items-center justify-center gap-2 flex-wrap">
+                    <p>© {{ date('Y') }} {{ $storeName ?? 'Spons Store' }} - {{ __('all_rights_reserved') }}</p>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-black border border-emerald-200">v{{ config('app.version', '1.9.1') }}</span>
+                </div>
+
+                <!-- Developer GitHub Signature Badge (Footer) -->
+                <a href="https://github.com/haithem-rtibi"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   dir="ltr"
+                   title="{{ __('dev_by_credit') }} — {{ __('view_github_profile') }}"
+                   aria-label="{{ __('dev_by_credit') }} — {{ __('view_github_profile') }}"
+                   class="dev-gh-pill inline-flex items-center gap-2.5 px-4 py-2 rounded-full max-w-full text-white">
+                    <span class="dev-gh-sheen" aria-hidden="true"></span>
+                    <span class="dev-gh-icon-wrap w-7 h-7 shrink-0">
+                        <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                        </svg>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 leading-none">
+                        <span>Dev by</span>
+                        <span class="font-extrabold text-white tracking-tight">Haithem Rtibi</span>
+                    </span>
+                    <span class="material-symbols-outlined dev-gh-arrow text-[15px] text-slate-400">arrow_outward</span>
+                </a>
             </div>
         </div>
     </footer>
@@ -441,4 +578,3 @@
 
 </body>
 </html>
-

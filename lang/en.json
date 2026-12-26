@@ -127,5 +127,7 @@
   "phone_verification_failed": "The phone number does not match this order.",
   "verification_success": "Verification successful. Your order is unlocked.",
   "phone_verification_placeholder": "e.g. 29888999",
-  "receipt_view_locked": "Please verify your phone number to view the payment receipt."
+  "receipt_view_locked": "Please verify your phone number to view the payment receipt.",
+  "dev_by_credit": "Dev by Haithem Rtibi",
+  "view_github_profile": "View GitHub profile"
 }

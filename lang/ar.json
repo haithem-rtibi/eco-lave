@@ -127,5 +127,7 @@
   "phone_verification_failed": "رقم الهاتف غير متطابق مع هذا الطلب.",
   "verification_success": "تم التحقق بنجاح. تم فتح تفاصيل طلبك.",
   "phone_verification_placeholder": "مثال: 29888999",
-  "receipt_view_locked": "يرجى تأكيد رقم هاتفك لعرض وصل الدفع."
+  "receipt_view_locked": "يرجى تأكيد رقم هاتفك لعرض وصل الدفع.",
+  "dev_by_credit": "Dev by Haithem Rtibi",
+  "view_github_profile": "عرض حساب GitHub"
 }
