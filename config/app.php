@@ -15,9 +15,11 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    'version' => env('APP_VERSION', '1.9.1'),
+    'version' => env('APP_VERSION', '1.9.2'),
 
     'repo_url' => env('APP_REPO_URL', 'https://github.com/haithem-rtibi/eco-lave'),
+
+    'system_updates_git_log' => (bool) env('SYSTEM_UPDATES_ALLOW_GIT_LOG', false),
 
     'admin_emails' => env('ADMIN_EMAILS', ''),
 

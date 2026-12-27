@@ -88,5 +88,17 @@ class SystemUpdatesTest extends TestCase
         $this->assertStringContainsString('Synthèse des Déploiements', $content);
         $this->assertStringContainsString('Protocole de Déploiement & Vérification', $content);
     }
-}
 
+    public function test_system_updates_disables_git_log_by_default(): void
+    {
+        config(['app.system_updates_git_log' => false]);
+        Cache::forget('system_git_updates_v' . config('app.version', '1.9.2'));
+
+        $page = new SystemUpdates();
+        $info = $page->getSystemInfo();
+
+        $this->assertSame([], $info['commits']);
+        $this->assertSame(0, $info['total_commits']);
+        $this->assertSame('master', $info['current_commit']);
+    }
+}
