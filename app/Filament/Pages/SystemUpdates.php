@@ -7,6 +7,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Cache;
+use Symfony\Component\Process\Process;
 
 class SystemUpdates extends Page
 {
@@ -170,32 +171,47 @@ class SystemUpdates extends Page
         Cache::forget('system_git_updates');
 
         $commits = [];
-        try {
-            $output = shell_exec('git log -n 50 --pretty=format:"%h###%an###%ad###%s" --date=iso 2>&1');
-            if ($output) {
-                $lines = explode("\n", trim($output));
-                foreach ($lines as $line) {
-                    $parts = explode('###', $line);
-                    if (count($parts) === 4) {
-                        $subject = trim($parts[3]);
-                        $type = 'other';
-                        if (str_starts_with($subject, 'feat')) $type = 'feat';
-                        elseif (str_starts_with($subject, 'fix')) $type = 'fix';
-                        elseif (str_starts_with($subject, 'chore') || str_starts_with($subject, 'docs')) $type = 'chore';
-                        elseif (str_contains(strtolower($subject), 'security') || str_contains(strtolower($subject), 'turnstile')) $type = 'security';
+        if (config('app.system_updates_git_log', false) && is_dir(base_path('.git'))) {
+            try {
+                $process = new Process([
+                    'git',
+                    'log',
+                    '-n',
+                    '50',
+                    '--pretty=format:%h###%an###%ad###%s',
+                    '--date=iso',
+                ], base_path());
+                $process->setTimeout(5);
+                $process->run();
 
-                        $commits[] = [
-                            'hash' => trim($parts[0]),
-                            'author' => trim($parts[1]),
-                            'date' => trim($parts[2]),
-                            'subject' => $subject,
-                            'type' => $type,
-                        ];
+                if ($process->isSuccessful()) {
+                    $output = trim($process->getOutput());
+                    if ($output !== '') {
+                        $lines = explode("\n", $output);
+                        foreach ($lines as $line) {
+                            $parts = explode('###', $line);
+                            if (count($parts) === 4) {
+                                $subject = trim($parts[3]);
+                                $type = 'other';
+                                if (str_starts_with($subject, 'feat')) $type = 'feat';
+                                elseif (str_starts_with($subject, 'fix')) $type = 'fix';
+                                elseif (str_starts_with($subject, 'chore') || str_starts_with($subject, 'docs')) $type = 'chore';
+                                elseif (str_contains(strtolower($subject), 'security') || str_contains(strtolower($subject), 'turnstile')) $type = 'security';
+
+                                $commits[] = [
+                                    'hash' => trim($parts[0]),
+                                    'author' => trim($parts[1]),
+                                    'date' => trim($parts[2]),
+                                    'subject' => $subject,
+                                    'type' => $type,
+                                ];
+                            }
+                        }
                     }
                 }
+            } catch (\Throwable $e) {
+                // Graceful fallback when git is unavailable or disabled
             }
-        } catch (\Throwable $e) {
-            // Graceful fallback
         }
 
         $featCount = count(array_filter($commits, fn($c) => ($c['type'] ?? '') === 'feat'));

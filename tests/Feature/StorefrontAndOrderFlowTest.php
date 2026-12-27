@@ -212,7 +212,7 @@ class StorefrontAndOrderFlowTest extends TestCase
         $response = $this->actingAs($user)->get('/admin/system-updates');
         $response->assertStatus(200);
         $response->assertSee('Mises à jour');
-        $response->assertSee('v1.2.0');
+        $response->assertSee('v' . config('app.version', '1.9.2'));
     }
 
     public function test_footer_displays_application_version(): void
@@ -302,5 +302,3 @@ class StorefrontAndOrderFlowTest extends TestCase
         $this->assertEquals('delivered', $order->status);
     }
 }
-
-
